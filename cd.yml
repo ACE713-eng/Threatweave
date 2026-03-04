@@ -1,0 +1,372 @@
+name: CD
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: staging
+        type: choice
+        options: [staging, production]
+      services:
+        description: "Services to deploy (comma-separated: backend,ml-worker,frontend,all)"
+        required: false
+        default: all
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BASE: ${{ github.repository }}
+  PYTHON_VERSION: "3.11"
+
+# ─────────────────────────────────────────────────────────────
+jobs:
+  setup:
+    name: "Setup · Determine Environment"
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.resolve.outputs.environment }}
+      short_sha: ${{ steps.resolve.outputs.short_sha }}
+      deploy_services: ${{ steps.resolve.outputs.deploy_services }}
+    steps:
+      - id: resolve
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ENV="${{ github.event.inputs.environment }}"
+            SERVICES="${{ github.event.inputs.services }}"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            ENV="production"
+            SERVICES="all"
+          else
+            ENV="staging"
+            SERVICES="all"
+          fi
+          echo "environment=${ENV}" >> $GITHUB_OUTPUT
+          echo "short_sha=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
+          echo "deploy_services=${SERVICES}" >> $GITHUB_OUTPUT
+
+  # ─────────────────────────────────────────────────────────────
+  # BUILD & PUSH ALL IMAGES
+  # ─────────────────────────────────────────────────────────────
+  push-backend:
+    name: "Image · Backend API"
+    runs-on: ubuntu-latest
+    needs: setup
+    environment: ${{ needs.setup.outputs.environment }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/backend
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=${{ needs.setup.outputs.environment }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.backend
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            BUILD_ENV=${{ needs.setup.outputs.environment }}
+            GIT_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/backend:sha-${{ needs.setup.outputs.short_sha }}
+          severity: CRITICAL,HIGH
+          exit-code: 0
+          format: sarif
+          output: trivy-backend.sarif
+
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-backend.sarif
+        continue-on-error: true
+
+  push-ml-worker:
+    name: "Image · ML Worker"
+    runs-on: ubuntu-latest
+    needs: setup
+    environment: ${{ needs.setup.outputs.environment }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/ml-worker
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=${{ needs.setup.outputs.environment }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.ml-worker
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha,scope=ml-worker
+          cache-to: type=gha,mode=max,scope=ml-worker
+
+  push-frontend:
+    name: "Image · Frontend"
+    runs-on: ubuntu-latest
+    needs: setup
+    environment: ${{ needs.setup.outputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/frontend
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=${{ needs.setup.outputs.environment }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.frontend
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ secrets.API_URL }}
+            NEXT_PUBLIC_WS_URL=${{ secrets.WS_URL }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  # ─────────────────────────────────────────────────────────────
+  # DATABASE MIGRATIONS
+  # ─────────────────────────────────────────────────────────────
+  migrate-postgres:
+    name: "Migrate · PostgreSQL"
+    runs-on: ubuntu-latest
+    needs: [setup, push-backend]
+    environment: ${{ needs.setup.outputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Run Alembic migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          cd backend
+          alembic upgrade head
+          echo "✅ PostgreSQL migrations complete"
+
+  migrate-neo4j:
+    name: "Migrate · Neo4j Schema"
+    runs-on: ubuntu-latest
+    needs: [setup, push-backend]
+    environment: ${{ needs.setup.outputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Apply Neo4j constraints & indexes
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USER: ${{ secrets.NEO4J_USER }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+        run: |
+          cd backend
+          python scripts/neo4j_migrate.py
+          echo "✅ Neo4j schema migration complete"
+
+  # ─────────────────────────────────────────────────────────────
+  # DEPLOY STAGING
+  # ─────────────────────────────────────────────────────────────
+  deploy-staging:
+    name: "Deploy · Staging"
+    runs-on: ubuntu-latest
+    needs: [setup, push-backend, push-ml-worker, push-frontend, migrate-postgres, migrate-neo4j]
+    if: needs.setup.outputs.environment == 'staging'
+    environment:
+      name: staging
+      url: https://staging.threatweave.io
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy all services to staging
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          HOST: ${{ secrets.STAGING_HOST }}
+          USER: ${{ secrets.STAGING_USER }}
+          SHORT_SHA: ${{ needs.setup.outputs.short_sha }}
+          REGISTRY: ${{ env.REGISTRY }}
+          IMAGE_BASE: ${{ env.IMAGE_BASE }}
+        run: |
+          echo "$SSH_KEY" > /tmp/key && chmod 600 /tmp/key
+          ssh -o StrictHostKeyChecking=no -i /tmp/key $USER@$HOST \
+            "SHORT_SHA=$SHORT_SHA REGISTRY=$REGISTRY IMAGE_BASE=$IMAGE_BASE \
+             DEPLOY_ENV=staging bash -s" < scripts/deploy.sh
+
+      - name: Health checks
+        run: |
+          sleep 20
+          bash scripts/health-check.sh https://staging.threatweave.io
+
+      - name: Notify Slack
+        if: always()
+        uses: slackapi/slack-github-action@v1
+        with:
+          payload: |
+            {
+              "text": "${{ job.status == 'success' && '✅' || '❌' }} *Staging* deploy `sha-${{ needs.setup.outputs.short_sha }}` — *${{ job.status }}*\n${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────────────────
+  # DEPLOY PRODUCTION (blue/green)
+  # ─────────────────────────────────────────────────────────────
+  deploy-production:
+    name: "Deploy · Production"
+    runs-on: ubuntu-latest
+    needs: [setup, push-backend, push-ml-worker, push-frontend, migrate-postgres, migrate-neo4j]
+    if: needs.setup.outputs.environment == 'production'
+    environment:
+      name: production
+      url: https://threatweave.io
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Blue/green deploy — backend API
+        env:
+          SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          HOST: ${{ secrets.PROD_HOST }}
+          USER: ${{ secrets.PROD_USER }}
+          SHORT_SHA: ${{ needs.setup.outputs.short_sha }}
+          REGISTRY: ${{ env.REGISTRY }}
+          IMAGE_BASE: ${{ env.IMAGE_BASE }}
+        run: |
+          echo "$SSH_KEY" > /tmp/key && chmod 600 /tmp/key
+          ssh -o StrictHostKeyChecking=no -i /tmp/key $USER@$HOST \
+            "SHORT_SHA=$SHORT_SHA REGISTRY=$REGISTRY IMAGE_BASE=$IMAGE_BASE \
+             DEPLOY_ENV=production bash -s" < scripts/deploy.sh
+
+      - name: Production health checks
+        run: bash scripts/health-check.sh https://threatweave.io
+
+      - name: Verify WebSocket endpoint
+        run: |
+          pip install websockets
+          python scripts/ws-check.py wss://threatweave.io/ws/alerts
+
+      - name: Smoke test — ML inference
+        run: |
+          curl -sf -X POST https://threatweave.io/api/v1/logs \
+            -H "Authorization: Bearer ${{ secrets.SMOKE_TEST_JWT }}" \
+            -H "Content-Type: application/json" \
+            -d '{"source":"ci-smoke","level":"info","message":"deploy smoke test","timestamp":"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'"}' \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); assert 'anomaly_score' in d, 'ML inference missing'"
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ## ThreatWeave ${{ github.ref_name }}
+            Docker images:
+            - `${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/backend:${{ needs.setup.outputs.short_sha }}`
+            - `${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/ml-worker:${{ needs.setup.outputs.short_sha }}`
+            - `${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/frontend:${{ needs.setup.outputs.short_sha }}`
+
+      - name: Notify Slack
+        if: always()
+        uses: slackapi/slack-github-action@v1
+        with:
+          payload: |
+            {
+              "text": "${{ job.status == 'success' && '🚀' || '🔥' }} *Production* deploy `sha-${{ needs.setup.outputs.short_sha }}` — *${{ job.status }}*\n${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────────────────
+  # ROLLBACK (auto-triggered on production failure)
+  # ─────────────────────────────────────────────────────────────
+  rollback:
+    name: "Rollback · Production"
+    runs-on: ubuntu-latest
+    needs: deploy-production
+    if: failure() && needs.setup.outputs.environment == 'production'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Execute rollback
+        env:
+          SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          HOST: ${{ secrets.PROD_HOST }}
+          USER: ${{ secrets.PROD_USER }}
+        run: |
+          echo "$SSH_KEY" > /tmp/key && chmod 600 /tmp/key
+          ssh -o StrictHostKeyChecking=no -i /tmp/key $USER@$HOST "bash -s" < scripts/rollback.sh
+      - name: Alert Slack — rollback executed
+        uses: slackapi/slack-github-action@v1
+        with:
+          payload: |
+            { "text": "⚠️ *Production rollback executed* — deploy failed for `${{ needs.setup.outputs.short_sha }}`" }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true

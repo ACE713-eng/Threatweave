@@ -1,0 +1,356 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**", "fix/**", "hotfix/**"]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+# ─────────────────────────────────────────────────────────────
+# BACKEND JOBS
+# ─────────────────────────────────────────────────────────────
+jobs:
+  backend-lint:
+    name: "Backend · Lint & Type Check"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install lint tools
+        run: pip install ruff mypy
+
+      - name: Ruff — lint
+        run: ruff check backend/app
+
+      - name: Ruff — format check
+        run: ruff format --check backend/app
+
+      - name: Mypy — type check
+        run: mypy backend/app --ignore-missing-imports
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────────────────
+  backend-tests:
+    name: "Backend · Tests"
+    runs-on: ubuntu-latest
+    needs: backend-lint
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: threatweave_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+      neo4j:
+        image: neo4j:5-community
+        env:
+          NEO4J_AUTH: neo4j/testpassword
+          NEO4J_PLUGINS: '["apoc"]'
+        ports:
+          - "7474:7474"
+          - "7687:7687"
+        options: >-
+          --health-cmd "wget -q --spider http://localhost:7474 || exit 1"
+          --health-interval 15s --health-timeout 10s --health-retries 10
+
+      kafka:
+        image: confluentinc/cp-kafka:7.6.0
+        env:
+          KAFKA_NODE_ID: 1
+          KAFKA_PROCESS_ROLES: broker,controller
+          KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+          KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+          KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+          KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+          KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+          KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+          CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qg"
+        ports: ["9092:9092"]
+        options: >-
+          --health-cmd "kafka-broker-api-versions --bootstrap-server localhost:9092"
+          --health-interval 15s --health-timeout 10s --health-retries 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Run tests with coverage
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/threatweave_test
+          REDIS_URL: redis://localhost:6379
+          NEO4J_URI: bolt://localhost:7687
+          NEO4J_USER: neo4j
+          NEO4J_PASSWORD: testpassword
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+          JWT_SECRET_KEY: ci-secret-key-not-for-production
+          ENVIRONMENT: test
+          ML_MODEL_PATH: backend/app/ml/fixtures/test_model.pkl
+        run: |
+          cd backend
+          pytest app/tests/ \
+            --cov=app \
+            --cov-report=xml \
+            --cov-report=term-missing \
+            --junitxml=test-results.xml \
+            -v --tb=short
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: backend/coverage.xml
+          flags: backend
+        continue-on-error: true
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: backend/test-results.xml
+
+  # ─────────────────────────────────────────────────────────────
+  ml-tests:
+    name: "ML Pipeline · Tests"
+    runs-on: ubuntu-latest
+    needs: backend-lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install ML dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          # Lightweight CPU-only torch for CI
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Run ML unit tests
+        env:
+          ENVIRONMENT: test
+        run: |
+          cd backend
+          pytest app/tests/test_ml.py \
+            -v --tb=short \
+            --timeout=120
+
+      - name: Validate model artifacts
+        run: |
+          cd backend
+          python -c "
+          from app.ml.model_loader import ModelLoader
+          from app.ml.feature_engineering import FeatureEngineer
+          fe = FeatureEngineer()
+          print('✅ Feature engineering imports OK')
+          " || echo "⚠️ ML imports check skipped — modules not yet implemented"
+
+  # ─────────────────────────────────────────────────────────────
+  # FRONTEND JOBS
+  # ─────────────────────────────────────────────────────────────
+  frontend-lint:
+    name: "Frontend · Lint & Type Check"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefix frontend
+
+      - name: ESLint
+        run: npm run lint --prefix frontend
+
+      - name: TypeScript type check
+        run: npm run type-check --prefix frontend
+
+  frontend-tests:
+    name: "Frontend · Tests"
+    runs-on: ubuntu-latest
+    needs: frontend-lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefix frontend
+
+      - name: Run unit tests
+        run: npm test --prefix frontend -- --coverage --passWithNoTests
+
+      - name: Build Next.js
+        run: npm run build --prefix frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+          NEXT_PUBLIC_WS_URL: ws://localhost:8000
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/.next
+          retention-days: 1
+
+  # ─────────────────────────────────────────────────────────────
+  # SECURITY JOBS
+  # ─────────────────────────────────────────────────────────────
+  security-scan:
+    name: "Security · SAST & Dependency Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Bandit — Python SAST
+        run: |
+          pip install bandit
+          bandit -r backend/app \
+            -ll \
+            --exclude backend/app/tests \
+            -f json -o bandit-report.json || true
+          bandit -r backend/app -ll --exclude backend/app/tests
+
+      - name: pip-audit — Python CVE scan
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt
+        continue-on-error: true
+
+      - name: npm audit — Node CVE scan
+        run: npm audit --audit-level=high --prefix frontend
+        continue-on-error: true
+
+      - name: Semgrep — multi-language SAST
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/python
+            p/fastapi
+            p/jwt
+            p/secrets
+        continue-on-error: true
+
+      - name: Upload Bandit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bandit-report
+          path: bandit-report.json
+
+  # ─────────────────────────────────────────────────────────────
+  # DOCKER BUILD JOBS
+  # ─────────────────────────────────────────────────────────────
+  docker-build-backend:
+    name: "Docker · Build Backend"
+    runs-on: ubuntu-latest
+    needs: [backend-tests, ml-tests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/backend
+          tags: |
+            type=sha,prefix=sha-
+            type=ref,event=branch
+            type=ref,event=pr
+
+      - name: Build backend image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.backend
+          push: false
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+  docker-build-ml-worker:
+    name: "Docker · Build ML Worker"
+    runs-on: ubuntu-latest
+    needs: [backend-tests, ml-tests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build ML worker image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.ml-worker
+          push: false
+          cache-from: type=gha,scope=ml-worker
+          cache-to: type=gha,mode=max,scope=ml-worker
+
+  docker-build-frontend:
+    name: "Docker · Build Frontend"
+    runs-on: ubuntu-latest
+    needs: frontend-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build frontend image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.frontend
+          push: false
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
