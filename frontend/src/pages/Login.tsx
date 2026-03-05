@@ -1,15 +1,13 @@
-'use client'
-
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { useAuthStore } from '@/store'
+import { useNavigate } from 'react-router-dom'
+import { useAuthStore } from '../store'
 
-export default function LoginPage() {
+export default function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
+  const navigate = useNavigate()
   const login = useAuthStore((state) => state.login)
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -19,7 +17,7 @@ export default function LoginPage() {
 
     try {
       await login(username, password)
-      router.push('/dashboard')
+      navigate('/dashboard')
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Login failed. Please try again.')
     } finally {
@@ -39,28 +37,28 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="label">
               Username
             </label>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-4 py-2 bg-dark-700 border border-dark-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-threat-critical"
+              className="input"
               placeholder="Enter username"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="label">
               Password
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 bg-dark-700 border border-dark-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-threat-critical"
+              className="input"
               placeholder="Enter password"
               required
             />

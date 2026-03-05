@@ -1,6 +1,4 @@
-'use client'
-
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 
 export default function Home() {
   return (
@@ -18,13 +16,13 @@ export default function Home() {
 
         <div className="space-y-4">
           <Link 
-            href="/login" 
+            to="/login" 
             className="inline-block px-8 py-3 bg-threat-critical hover:bg-red-700 text-white font-semibold rounded-lg transition"
           >
             Login
           </Link>
           <p className="text-gray-400 text-sm">
-            Or explore the <Link href="/dashboard" className="text-threat-critical hover:underline">dashboard</Link>
+            Or explore the <Link to="/dashboard" className="text-threat-critical hover:underline">dashboard</Link>
           </p>
         </div>
 

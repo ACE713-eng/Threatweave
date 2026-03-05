@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { authAPI } from '../services/api'
 
 interface AuthState {
   user: any | null
@@ -12,25 +13,21 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  token: typeof window !== 'undefined' ? localStorage.getItem('token') : null,
-  isAuthenticated: false,
+  token: localStorage.getItem('token'),
+  isAuthenticated: !!localStorage.getItem('token'),
   
   setUser: (user) => set({ user, isAuthenticated: !!user }),
   
   setToken: (token) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('token', token)
-    }
+    localStorage.setItem('token', token)
     set({ token, isAuthenticated: !!token })
   },
   
   login: async (username: string, password: string) => {
     try {
-      const { authAPI } = await import('./api')
       const response = await authAPI.login(username, password)
-      const { access_token, token_type } = response.data
+      const { access_token } = response.data
       
-      // Fetch user info
       const userResponse = await authAPI.getCurrentUser()
       
       set({
@@ -39,9 +36,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         isAuthenticated: true,
       })
       
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('token', access_token)
-      }
+      localStorage.setItem('token', access_token)
     } catch (error) {
       console.error('Login failed:', error)
       throw error
@@ -49,9 +44,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   
   logout: () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('token')
-    }
+    localStorage.removeItem('token')
     set({ user: null, token: null, isAuthenticated: false })
   },
 }))

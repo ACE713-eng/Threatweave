@@ -1,35 +1,20 @@
-'use client'
+import { Link, useLocation } from 'react-router-dom'
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useAuthStore } from '@/store'
-import { useEffect } from 'react'
-
-export default function DashboardLayout({
-  children,
-}: {
+interface LayoutProps {
   children: React.ReactNode
-}) {
-  const router = useRouter()
-  const { isAuthenticated, logout, user } = useAuthStore()
+  onLogout: () => void
+  username?: string
+}
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login')
-    }
-  }, [isAuthenticated, router])
-
-  if (!isAuthenticated) {
-    return null
-  }
+export default function Layout({ children, onLogout, username }: LayoutProps) {
+  const location = useLocation()
 
   const menuItems = [
     { label: 'Dashboard', href: '/dashboard', icon: '📊' },
-    { label: 'Alerts', href: '/dashboard/alerts', icon: '🚨' },
-    { label: 'Logs', href: '/dashboard/logs', icon: '📝' },
-    { label: 'Analytics', href: '/dashboard/analytics', icon: '📈' },
-    { label: 'Graph', href: '/dashboard/graph', icon: '🔗' },
+    { label: 'Alerts', href: '/alerts', icon: '🚨' },
   ]
+
+  const isActive = (href: string) => location.pathname === href
 
   return (
     <div className="flex h-screen bg-dark-900">
@@ -44,8 +29,12 @@ export default function DashboardLayout({
           {menuItems.map((item) => (
             <Link
               key={item.href}
-              href={item.href}
-              className="flex items-center px-4 py-3 text-gray-300 hover:bg-dark-700 rounded-lg transition"
+              to={item.href}
+              className={`flex items-center px-4 py-3 rounded-lg transition ${
+                isActive(item.href)
+                  ? 'bg-dark-700 text-white'
+                  : 'text-gray-300 hover:bg-dark-700'
+              }`}
             >
               <span className="mr-3 text-lg">{item.icon}</span>
               <span>{item.label}</span>
@@ -56,13 +45,10 @@ export default function DashboardLayout({
         <div className="p-4 border-t border-dark-700">
           <div className="bg-dark-700 rounded-lg p-3 mb-4">
             <p className="text-xs text-gray-400 mb-1">Logged in as</p>
-            <p className="text-sm text-white font-medium">{user?.username || 'User'}</p>
+            <p className="text-sm text-white font-medium">{username || 'User'}</p>
           </div>
           <button
-            onClick={() => {
-              logout()
-              router.push('/')
-            }}
+            onClick={onLogout}
             className="w-full px-4 py-2 text-sm text-threat-critical hover:bg-dark-700 rounded-lg transition"
           >
             Logout

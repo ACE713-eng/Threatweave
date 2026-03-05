@@ -22,7 +22,11 @@
   }
 
   body {
-    @apply antialiased;
+    @apply antialiased bg-dark-900 text-gray-100;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 }
 
