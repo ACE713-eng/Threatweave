@@ -129,7 +129,7 @@ export default function Alerts() {
               <button className="mt-2 text-sm underline" aria-expanded={expanded === alert.id} onClick={() => setExpanded(expanded === alert.id ? null : alert.id)}>
                 {expanded === alert.id ? 'Hide evidence' : 'View evidence'}
               </button>
-              {expanded === alert.id && <EvidencePanel alertId={alert.id} />}
+              {expanded === alert.id && <EvidencePanel key={String(alert.is_resolved)} alertId={alert.id} />}
             </div>
           ))
         )}
