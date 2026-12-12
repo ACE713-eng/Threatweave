@@ -6,6 +6,8 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List, Any
 from datetime import datetime
 from enum import Enum
+from app.schemas.evidence import Origin
+from pydantic import AliasChoices
 
 # User Schemas
 class UserBase(BaseModel):
@@ -39,6 +41,8 @@ class LogCreate(BaseModel):
     raw_data: Optional[dict] = None
     timestamp: Optional[datetime] = None
 
+    origin: Optional[Origin] = None
+
 class LogResponse(LogCreate):
     id: int
     user_id: int
@@ -63,7 +67,12 @@ class AlertCreate(BaseModel):
     anomaly_score: float
     metadata: Optional[dict] = None
 
+class AlertWithEvidence(AlertCreate):
+    supporting_log_ids: List[int] = Field(default_factory=list, max_length=200)
+
+
 class AlertResponse(AlertCreate):
+    metadata: Optional[dict] = Field(default=None, validation_alias=AliasChoices("alert_metadata", "metadata"))
     id: int
     is_resolved: bool
     created_at: datetime

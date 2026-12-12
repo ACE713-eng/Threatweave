@@ -5,6 +5,10 @@
 /.pnp
 .pnp.js
 
+# Backend runtime logs
+/backend/logs/
+/logs/
+
 # testing
 /coverage
 

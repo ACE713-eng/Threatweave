@@ -5,7 +5,7 @@ Log Service
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from typing import List, Optional
-from app.models import Log
+from app.models import Log, LogOrigin
 from app.schemas import LogCreate, LogResponse
 
 class LogService:
@@ -24,6 +24,8 @@ class LogService:
             raw_data=log.raw_data,
             timestamp=log.timestamp
         )
+        if log.origin:
+            db_log.origin = LogOrigin(**log.origin.model_dump())
         db.add(db_log)
         db.commit()
         db.refresh(db_log)

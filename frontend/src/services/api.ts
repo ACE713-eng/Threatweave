@@ -12,7 +12,7 @@ const apiClient: AxiosInstance = axios.create({
 // Add token to requests
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
-  if (token) {
+  if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
@@ -25,8 +25,8 @@ export const authAPI = {
   login: (username: string, password: string) =>
     apiClient.post('/auth/login', { username, password }),
   
-  getCurrentUser: () =>
-    apiClient.get('/auth/me'),
+  getCurrentUser: (token?: string) =>
+    apiClient.get('/auth/me', token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
 }
 
 export const logsAPI = {

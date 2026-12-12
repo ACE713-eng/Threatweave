@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db
+from app.core.security import get_current_user
 from app.schemas import UserCreate, UserLogin, UserResponse, Token
 from app.services import AuthService
 
@@ -41,7 +42,7 @@ async def login(credentials: UserLogin, db: Session = Depends(get_db)):
     }
 
 @router.get("/me", response_model=UserResponse)
-async def get_current_user_info(current_user_id: int = Depends(AuthService.get_current_user), db: Session = Depends(get_db)):
+async def get_current_user_info(current_user_id: int = Depends(get_current_user), db: Session = Depends(get_db)):
     """Get current user information"""
     user = AuthService.get_user_by_id(db, current_user_id)
     if not user:

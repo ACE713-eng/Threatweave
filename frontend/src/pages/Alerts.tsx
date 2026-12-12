@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { alertsAPI } from '../services/api'
 import { useAuthStore } from '../store'
+import EvidencePanel from '../components/EvidencePanel'
 import Layout from '../components/Layout'
 
 export default function Alerts() {
   const navigate = useNavigate()
   const { logout, user } = useAuthStore()
   const [alerts, setAlerts] = useState<any[]>([])
+  const [expanded, setExpanded] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -124,6 +126,10 @@ export default function Alerts() {
                   {alert.is_resolved ? 'Resolved' : 'Resolve'}
                 </button>
               </div>
+              <button className="mt-2 text-sm underline" aria-expanded={expanded === alert.id} onClick={() => setExpanded(expanded === alert.id ? null : alert.id)}>
+                {expanded === alert.id ? 'Hide evidence' : 'View evidence'}
+              </button>
+              {expanded === alert.id && <EvidencePanel key={String(alert.is_resolved)} alertId={alert.id} />}
             </div>
           ))
         )}

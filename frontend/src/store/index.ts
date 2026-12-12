@@ -28,7 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const response = await authAPI.login(username, password)
       const { access_token } = response.data
       
-      const userResponse = await authAPI.getCurrentUser()
+      const userResponse = await authAPI.getCurrentUser(access_token)
       
       set({
         user: userResponse.data,

@@ -2,8 +2,9 @@
 SQLAlchemy Models
 """
 
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Text, JSON
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Text, JSON, ForeignKey, Index
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.db.base import Base
 
@@ -36,6 +37,24 @@ class Log(Base):
     timestamp = Column(DateTime, index=True)
     created_at = Column(DateTime, server_default=func.now())
 
+    origin = relationship("LogOrigin", uselist=False)
+
+
+class LogOrigin(Base):
+    __tablename__ = "log_origins"
+    log_id = Column(ForeignKey("logs.id"), primary_key=True)
+    source = Column(String(100), nullable=False)
+    event_id = Column(String(255))
+    collector = Column(String(100))
+    __table_args__ = (Index("ix_log_origins_observation", "source", "event_id"),)
+
+
+class AlertEvidence(Base):
+    __tablename__ = "alert_evidence"
+    alert_id = Column(ForeignKey("alerts.id"), primary_key=True)
+    log_id = Column(ForeignKey("logs.id"), primary_key=True)
+
+
 class Alert(Base):
     """Security Alert Model"""
     __tablename__ = "alerts"
@@ -48,7 +67,7 @@ class Alert(Base):
     description = Column(Text)
     anomaly_score = Column(Float)
     is_resolved = Column(Boolean, default=False)
-    metadata = Column(JSON)
+    alert_metadata = Column("metadata", JSON)
     created_at = Column(DateTime, server_default=func.now(), index=True)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
