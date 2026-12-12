@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import EvidenceChecks from './EvidenceChecks'
+import SourceDependence from './SourceDependence'
 import apiClient from '../services/api'
 
 interface EvidenceRecord {
@@ -42,5 +44,7 @@ export default function EvidencePanel({ alertId }: {alertId: number}) {
         {record.findings.map(finding => <p key={finding.id}>Alert #{finding.id} · {finding.title}</p>)}
       </details>)}
     </div>)}
+    <EvidenceChecks alertId={alertId} />
+    <SourceDependence alertId={alertId} />
   </section>
 }
