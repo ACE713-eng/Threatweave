@@ -6,14 +6,14 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc, func
 from typing import List, Optional
 from datetime import datetime, timedelta
-from app.models import Alert, Log
-from app.schemas import AlertCreate, SeverityEnum
+from app.models import Alert, AlertEvidence, Log
+from app.schemas import AlertWithEvidence, SeverityEnum
 
 class AlertService:
     """Alert Business Logic"""
     
     @staticmethod
-    def create_alert(db: Session, alert: AlertCreate) -> Alert:
+    def create_alert(db: Session, alert: AlertWithEvidence) -> Alert:
         """Create a new security alert"""
         db_alert = Alert(
             log_id=alert.log_id,
@@ -22,9 +22,12 @@ class AlertService:
             title=alert.title,
             description=alert.description,
             anomaly_score=alert.anomaly_score,
-            metadata=alert.metadata
+            alert_metadata=alert.metadata
         )
         db.add(db_alert)
+        db.flush()
+        for log_id in set(alert.supporting_log_ids) - {alert.log_id}:
+            db.add(AlertEvidence(alert_id=db_alert.id, log_id=log_id))
         db.commit()
         db.refresh(db_alert)
         return db_alert

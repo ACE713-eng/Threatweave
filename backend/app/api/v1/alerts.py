@@ -8,18 +8,22 @@ from typing import List
 
 from app.core.dependencies import get_db
 from app.core.security import get_current_user
-from app.schemas import AlertCreate, AlertResponse
+from app.schemas import AlertWithEvidence, AlertResponse
 from app.services import AlertService
+from app.models import Log
 
 router = APIRouter()
 
 @router.post("", response_model=AlertResponse)
 async def create_alert(
-    alert: AlertCreate,
+    alert: AlertWithEvidence,
     current_user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """Create a new alert"""
+    ids = set(alert.supporting_log_ids) | {alert.log_id}
+    if db.query(Log.id).filter(Log.user_id == current_user_id, Log.id.in_(ids)).count() != len(ids):
+        raise HTTPException(status_code=404, detail="Evidence log not found")
     db_alert = AlertService.create_alert(db, alert)
     return db_alert
 
