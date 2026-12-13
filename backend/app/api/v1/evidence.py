@@ -1,8 +1,12 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field, StrictBool
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db
 from app.core.security import get_current_user
+from app.services.adaptive_checks import save_feedback
 from app.services.evidence import alert_evidence
 
 from app.services.evidence_checks import recommend, run_check
@@ -28,8 +32,20 @@ def preview_source_dependence(alert_id: int, user_id=Depends(get_current_user), 
 
 
 @router.get("/{alert_id}/evidence-checks")
-def get_checks(alert_id: int, user_id=Depends(get_current_user), db: Session = Depends(get_db)):
-    return recommend(db, alert_id, user_id)
+def get_checks(alert_id: int, ranking: Literal["coverage", "adaptive"] = "coverage",
+               user_id=Depends(get_current_user), db: Session = Depends(get_db)):
+    return recommend(db, alert_id, user_id, ranking)
+
+
+class Rating(BaseModel):
+    receipt: str = Field(min_length=1, max_length=4096)
+    useful: StrictBool
+
+
+@router.put("/{alert_id}/evidence-checks/feedback")
+def rate_check(alert_id: int, rating: Rating, user_id=Depends(get_current_user),
+               db: Session = Depends(get_db)):
+    return save_feedback(db, user_id, alert_id, rating.receipt, rating.useful)
 
 
 @router.get("/{alert_id}/evidence-checks/run")

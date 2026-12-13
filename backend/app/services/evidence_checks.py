@@ -5,7 +5,8 @@ from datetime import timedelta
 from fastapi import HTTPException
 from sqlalchemy.orm import joinedload
 
-from app.models import Alert, Log, LogOrigin
+from app.models import Alert, CheckFeedback, Log, LogOrigin
+from app.services.adaptive_checks import adaptive_order, lookup_receipt
 from app.services.evidence import evidence_links, observation_key, owned_alert, record_details
 
 WINDOW_MINUTES = 15
@@ -48,7 +49,7 @@ def source_catalog(db, user_id):
     return db.query(LogOrigin.source).join(Log, Log.id == LogOrigin.log_id).filter(Log.user_id == user_id)
 
 
-def recommend(db, alert_id, user_id):
+def recommend(db, alert_id, user_id, ranking="coverage"):
     scope = check_scope(db, alert_id, user_id)
     if scope is None:
         return {"scope": None, "checks": []}
@@ -60,7 +61,10 @@ def recommend(db, alert_id, user_id):
         cases = sorted(case for case, known in sources_by_case.items() if source not in known)
         checks.append({"source": source, "alert_ids": cases})
     checks.sort(key=lambda check: (-len(check["alert_ids"]), check["source"]))
-    return {"scope": scope, "checks": checks}
+    result = {"scope": scope, "checks": checks}
+    if ranking == "adaptive":
+        result["ranking"] = adaptive_order(db, user_id, db.get(Alert, alert_id), checks)
+    return result
 
 
 def run_check(db, alert_id, user_id, source):
@@ -81,6 +85,9 @@ def run_check(db, alert_id, user_id, source):
     for log in rows[:RECORD_LIMIT]:
         group = groups.setdefault(observation_key(log), {"event_id": log.origin.event_id, "records": []})
         group["records"].append(record_details(log))
-    return {"status": "complete", "scope": scope,
+    rating = db.get(CheckFeedback, (alert_id, source))
+    receipt = None if rating else lookup_receipt(user_id, alert_id, source, min(len(rows), RECORD_LIMIT))
+    return {"status": "complete", "scope": scope, "receipt": receipt,
+            "useful": rating.useful if rating else None,
             "alert_ids": sorted(case for case, known in cases.items() if source not in known),
             "observations": list(groups.values()), "truncated": len(rows) > RECORD_LIMIT}
