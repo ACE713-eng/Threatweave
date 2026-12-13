@@ -1,73 +1,27 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
+import Brand from './Brand'
+import './workspace.css'
 
 interface LayoutProps {
   children: React.ReactNode
   onLogout: () => void
   username?: string
+  demo?: boolean
 }
 
-export default function Layout({ children, onLogout, username }: LayoutProps) {
-  const location = useLocation()
-
-  const menuItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: '📊' },
-    { label: 'Alerts', href: '/alerts', icon: '🚨' },
-  ]
-
-  const isActive = (href: string) => location.pathname === href
-
-  return (
-    <div className="flex h-screen bg-dark-900">
-      {/* Sidebar */}
-      <div className="w-64 bg-dark-800 border-r border-dark-700 flex flex-col">
-        <div className="p-6 border-b border-dark-700">
-          <h1 className="text-2xl font-bold text-white mb-2">ThreatWeave</h1>
-          <p className="text-xs text-gray-400">Security Intelligence</p>
-        </div>
-
-        <nav className="flex-1 px-4 py-6 space-y-2">
-          {menuItems.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              className={`flex items-center px-4 py-3 rounded-lg transition ${
-                isActive(item.href)
-                  ? 'bg-dark-700 text-white'
-                  : 'text-gray-300 hover:bg-dark-700'
-              }`}
-            >
-              <span className="mr-3 text-lg">{item.icon}</span>
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </nav>
-
-        <div className="p-4 border-t border-dark-700">
-          <div className="bg-dark-700 rounded-lg p-3 mb-4">
-            <p className="text-xs text-gray-400 mb-1">Logged in as</p>
-            <p className="text-sm text-white font-medium">{username || 'User'}</p>
-          </div>
-          <button
-            onClick={onLogout}
-            className="w-full px-4 py-2 text-sm text-threat-critical hover:bg-dark-700 rounded-lg transition"
-          >
-            Logout
-          </button>
-        </div>
+export default function Layout({ children, onLogout, username, demo }: LayoutProps) {
+  return <div className="workspace">
+    <header className="work-header">
+      <Brand />
+      <nav aria-label="Workspace">
+        <NavLink to={demo ? '/demo/dashboard' : '/dashboard'}>Overview</NavLink>
+        {demo ? <a href="#recent">Recent alerts</a> : <NavLink to="/alerts">Alerts</NavLink>}
+      </nav>
+      <div className="account">
+        {demo ? <><span>Sample data</span><Link to="/" className="pill compact">Exit demo</Link></>
+          : <><span>{username}</span><button className="pill compact" onClick={onLogout}>Sign out</button></>}
       </div>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="bg-dark-800 border-b border-dark-700 px-8 py-4">
-          <h2 className="text-2xl font-bold text-white">Dashboard</h2>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-auto p-8">
-          {children}
-        </div>
-      </div>
-    </div>
-  )
+    </header>
+    <main className="work-content">{children}</main>
+  </div>
 }

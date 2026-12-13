@@ -1,146 +1,116 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { analyticsAPI, alertsAPI } from '../services/api'
-import { useAuthStore } from '../store'
+import { Link, useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
+import { alertsAPI, analyticsAPI } from '../services/api'
+import { useAuthStore } from '../store'
+import { demoAlerts } from './demo'
 
-export default function Dashboard() {
+const levels = ['critical', 'high', 'medium', 'low'] as const
+const colors = ['#ff8393', '#ffb271', '#aa98ff', '#64caff']
+
+interface Overview {
+  logs: {total_logs: number; success_rate: number; unique_sources: number}
+  sources: {ip: string; count: number}[]
+  counts: number[]
+  resolved: number
+  recent: {id: number; title: string; severity: string; is_resolved: boolean}[]
+}
+
+async function overview(demo: boolean): Promise<Overview> {
+  if (demo) return {
+    logs: {total_logs: 12840, success_rate: 97.6, unique_sources: 162},
+    sources: [1852, 1430, 985, 742, 395].map((count, i) => ({ip: `192.0.2.${12 + i}`, count})),
+    counts: levels.map(level => demoAlerts.filter(alert => alert.severity === level).length),
+    resolved: demoAlerts.filter(alert => alert.is_resolved).length,
+    recent: demoAlerts.slice(0, 5),
+  }
+  const [summary, stats, alerts] = await Promise.all([
+    analyticsAPI.getDashboardSummary(), alertsAPI.getAlertStats(), alertsAPI.getAlerts(0, 5),
+  ])
+  return {
+    logs: summary.data.log_stats, sources: summary.data.top_source_ips.slice(0, 5),
+    counts: levels.map(level => stats.data[level + '_alerts']),
+    resolved: stats.data.resolved_alerts, recent: alerts.data,
+  }
+}
+
+function Summary({ data, demo }: { data: Overview; demo: boolean }) {
+  const total = data.counts.reduce((sum, count) => sum + count, 0)
+  const stats = [
+    ['Total logs', data.logs.total_logs.toLocaleString()],
+    ['Open alerts', total - data.resolved],
+    ['Unique source IPs', data.logs.unique_sources.toLocaleString()],
+    ['Success rate', data.logs.total_logs ? data.logs.success_rate + '%' : '—'],
+  ]
+  let end = 0
+  const stops = data.counts.map((count, i) => {
+    const start = end
+    end += count / (total || 1) * 100
+    return `${colors[i]} ${start}% ${end}%`
+  })
+  return <>
+    <div className="metrics panel">{stats.map(([label, value]) => <div key={label}>
+      <span>{label}</span><strong>{value}</strong>
+    </div>)}</div>
+    <div className="work-grid">
+      <section className="panel">
+        <h2>Alert severity</h2>
+        <div className="severity-breakdown">
+          <div className="donut" style={{background: total ? `conic-gradient(${stops.join(',')})` : '#1c2b3a'}}>
+            <div><strong>{total.toLocaleString()}</strong>All alerts</div>
+          </div>
+          <ul>{levels.map((level, i) => <li key={level}>
+            <span className={'severity ' + level}>{level}</span>{data.counts[i]}
+          </li>)}</ul>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Most active source IPs</h2>
+        <ul className="source-bars">{data.sources.map(source => <li key={source.ip}>
+          <code>{source.ip}</code>
+          <meter value={source.count} min="0" max={data.sources[0].count} aria-label={source.ip} />
+          <span>{source.count.toLocaleString()}</span>
+        </li>)}</ul>
+        {!data.sources.length && <p>No source activity recorded yet.</p>}
+      </section>
+    </div>
+    <section className="panel recent" id="recent">
+      <div className="work-title"><h2>Recent alerts</h2>{!demo && <Link to="/alerts">View all →</Link>}</div>
+      {data.recent.map(alert => <div key={alert.id}>
+        <span className={'severity ' + alert.severity}>{alert.severity}</span>
+        <strong>{alert.title}</strong><span>{alert.is_resolved ? 'Resolved' : 'Open'}</span>
+      </div>)}
+      {!data.recent.length && <p>No alerts recorded yet.</p>}
+    </section>
+  </>
+}
+
+export default function Dashboard({demo = false}: {demo?: boolean}) {
+  const { user, logout } = useAuthStore()
   const navigate = useNavigate()
-  const { logout, user } = useAuthStore()
-  const [summary, setSummary] = useState<any>(null)
-  const [alertStats, setAlertStats] = useState<any>(null)
+  const [data, setData] = useState<Overview>()
+  const [error, setError] = useState(false)
+  const [request, setRequest] = useState(0)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [summaryRes, statsRes] = await Promise.all([
-          analyticsAPI.getDashboardSummary(),
-          alertsAPI.getAlertStats(),
-        ])
-        setSummary(summaryRes.data)
-        setAlertStats(statsRes.data)
-      } catch (error) {
-        console.error('Error fetching dashboard data:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
+    let active = true
+    setError(false)
+    setLoading(true)
+    overview(demo).then(result => { if (active) setData(result) })
+      .catch(() => { if (active) setError(true) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [demo, request])
 
-    fetchData()
-  }, [])
-
-  const handleLogout = () => {
-    logout()
-    navigate('/')
-  }
-
-  if (loading) {
-    return (
-      <Layout onLogout={handleLogout} username={user?.username}>
-        <div className="flex items-center justify-center h-full">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-threat-critical"></div>
-        </div>
-      </Layout>
-    )
-  }
-
-  return (
-    <Layout onLogout={handleLogout} username={user?.username}>
-      <div className="space-y-8">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Total Logs */}
-          <div className="card">
-            <p className="text-gray-400 text-sm mb-2">Total Logs</p>
-            <p className="text-3xl font-bold text-white">
-              {summary?.log_stats?.total_logs || 0}
-            </p>
-            <p className="text-xs text-gray-500 mt-2">
-              Success Rate: {summary?.log_stats?.success_rate}%
-            </p>
-          </div>
-
-          {/* Critical Alerts */}
-          <div className="card">
-            <p className="text-gray-400 text-sm mb-2">Critical Alerts</p>
-            <p className="text-3xl font-bold text-threat-critical">
-              {alertStats?.critical_alerts || 0}
-            </p>
-            <p className="text-xs text-threat-critical/70 mt-2">Requires action</p>
-          </div>
-
-          {/* High Alerts */}
-          <div className="card">
-            <p className="text-gray-400 text-sm mb-2">High Alerts</p>
-            <p className="text-3xl font-bold text-threat-high">
-              {alertStats?.high_alerts || 0}
-            </p>
-            <p className="text-xs text-threat-high/70 mt-2">Monitor closely</p>
-          </div>
-
-          {/* Unique Sources */}
-          <div className="card">
-            <p className="text-gray-400 text-sm mb-2">Unique Sources</p>
-            <p className="text-3xl font-bold text-white">
-              {summary?.log_stats?.unique_sources || 0}
-            </p>
-            <p className="text-xs text-gray-500 mt-2">Source IPs</p>
-          </div>
-        </div>
-
-        {/* Alert Distribution */}
-        <div className="card">
-          <h3 className="text-lg font-bold text-white mb-4">Alert Severity Distribution</h3>
-          <div className="space-y-3">
-            {[
-              { label: 'Critical', key: 'critical_alerts', color: 'threat-critical' },
-              { label: 'High', key: 'high_alerts', color: 'threat-high' },
-              { label: 'Medium', key: 'medium_alerts', color: 'threat-medium' },
-              { label: 'Low', key: 'low_alerts', color: 'threat-low' },
-            ].map((item) => (
-              <div key={item.key}>
-                <div className="flex justify-between mb-1">
-                  <span className="text-gray-400">{item.label}</span>
-                  <span className={`text-${item.color} font-semibold`}>
-                    {alertStats?.[item.key] || 0}
-                  </span>
-                </div>
-                <div className="w-full bg-dark-700 rounded-full h-2">
-                  <div
-                    className={`bg-${item.color} h-2 rounded-full`}
-                    style={{
-                      width: `${
-                        ((alertStats?.[item.key] || 0) /
-                          (alertStats?.total_alerts || 1)) *
-                        100
-                      }%`,
-                    }}
-                  ></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Top Source IPs */}
-        <div className="card">
-          <h3 className="text-lg font-bold text-white mb-4">Top Source IPs</h3>
-          <div className="space-y-2">
-            {summary?.top_source_ips?.slice(0, 5).map((source: any, idx: number) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between p-3 bg-dark-700 rounded"
-              >
-                <span className="text-gray-300 font-mono">{source.ip}</span>
-                <span className="bg-dark-600 px-3 py-1 rounded text-xs text-gray-400">
-                  {source.count} events
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </Layout>
-  )
+  return <Layout demo={demo} username={user?.username} onLogout={() => { logout(); navigate('/') }}>
+    <div className="work-title">
+      <h1>Security overview</h1>
+      {!demo && <button className="pill compact" disabled={loading} onClick={() => setRequest(request + 1)}>
+        {loading ? 'Refreshing…' : 'Refresh'}
+      </button>}
+    </div>
+    {error && <p role="alert">Could not refresh the overview. Try again or sign in again.</p>}
+    {data && <Summary data={data} demo={demo} />}
+  </Layout>
 }

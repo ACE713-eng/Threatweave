@@ -52,7 +52,7 @@ export default function Login() {
         <button type="submit" className="pill primary" disabled={loading}>
           {loading ? 'Signing in…' : 'Sign in'} <span aria-hidden="true">→</span>
         </button>
-        <Link to="/#features">Explore the demo</Link>
+        <Link to="/demo/dashboard">Explore the demo</Link>
       </form>
     </main>
   </div>

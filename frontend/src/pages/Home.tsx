@@ -46,7 +46,7 @@ export default function Home() {
           <p>Trace security alerts to their source, assess evidence quality, and decide what to investigate next.</p>
           <div className="hero-actions">
             <Link className="pill primary" to="/dashboard">Open dashboard <span aria-hidden="true">→</span></Link>
-            <a className="pill" href="#features"><i className="play-glyph" aria-hidden="true" />Explore demo</a>
+            <Link className="pill" to="/demo/dashboard"><i className="play-glyph" aria-hidden="true" />Explore demo</Link>
           </div>
         </div>
         <a href="#features" className="discover">Explore features <i aria-hidden="true" /></a>
