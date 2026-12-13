@@ -1,25 +1,3 @@
-.industrial {
-  --mint: #59facb;
-  --rack-photo: url('/network-rack.webp');
-  --edge: clamp(14px, 1.35vw, 36px);
-  --mono: 'SFMono-Regular', Consolas, monospace;
-  color: white;
-  background: #030404;
-}
-.signal-mark { display: inline-flex; gap: .06em; transform: skewX(-20deg); padding-inline: .17em; }
-.signal-mark i { width: .23em; height: .77em; background: currentColor; border-radius: .3em 0; }
-.signal-mark i:nth-child(2) { transform: translateY(.14em); }
-.signal-mark i:last-child { transform: translateY(.28em); }
-.system-action, .console-menu button, .toggle-motion, .scroll-cue, .story-label {
-  font: 500 12px/1.2 var(--mono);
-  text-transform: uppercase;
-}
-.system-action { display: inline-flex; gap: 2px; color: #00150f; }
-.system-action > * { display: grid; place-items: center; background: var(--mint); border-radius: 5px; height: 42px; transition: .25s; }
-.system-action strong { font-weight: inherit; padding: 0 20px; }
-.system-action span { width: 42px; font: 22px Geist, sans-serif; }
-.system-action:hover > * { background: white; }
-.system-action:hover span { transform: rotate(-40deg); }
 .console-menu {
   position: fixed; right: var(--edge); top: var(--edge); z-index: 5;
   width: max(31vw, 320px); padding: 7px; border-radius: 7px;
@@ -109,7 +87,6 @@
 .feature-list button[aria-pressed=true] { background: var(--mint); }
 .readout { align-self: center; }
 .readout p { font-size: clamp(23px,2.3vw,54px); letter-spacing: -.04em; line-height: 1.18; margin-bottom: 32px; animation: read-in .35s; }
-@keyframes read-in { from { opacity: 0; transform: translateY(8px); } }
 .readout dl div { display: flex; gap: 18px; justify-content: space-between; border-top: 1px solid #0003; padding: 14px 0; font-size: 15px; }
 .readout dd { font-family: var(--mono); text-align: right; }
 .study { background: linear-gradient(90deg,black 18%, #000a 61%, #0005), var(--rack-photo) 0 50%/cover; }

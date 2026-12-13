@@ -49,10 +49,6 @@ export default function Alerts({demo = false}: {demo?: boolean}) {
   const [offset, setOffset] = useState(0)
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [])
-
-  useEffect(() => {
     if (demo) {
       setAlerts(demoAlerts)
       setLoading(false)
@@ -106,7 +102,7 @@ export default function Alerts({demo = false}: {demo?: boolean}) {
         onClick={() => { setOffset(0); setRequest(request + 1); setExpanded(null) }}>Refresh</button>}
     </div>
     <section className="panel alert-queue">
-      <div className="filters">
+      <div className="filters" role="search" aria-label="Filter alerts">
         <input type="search" aria-label="Search loaded alerts" placeholder="Search by alert, IP or log ID"
           value={query} onChange={event => setQuery(event.target.value)} />
         <select aria-label="Severity" value={severity} onChange={event => setSeverity(event.target.value)}>

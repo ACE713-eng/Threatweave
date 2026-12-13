@@ -1,5 +1,4 @@
 .signin { min-height: 100svh; display: flex; flex-direction: column; }
-.industrial .brand .signal-mark { font-size: 30px; color: var(--mint); margin-bottom: .28em; }
 .signin header { display: flex; align-items: center; justify-content: space-between; padding: 26px 4%; border-bottom: 1px solid #ffffff26; }
 .signin header > a:last-child, .signin form > a { color: #c2cec9; font-size: 14px; }
 .signin a:hover { color: var(--mint); }

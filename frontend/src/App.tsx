@@ -1,7 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from './store'
-import Starfield from './components/Starfield'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
@@ -13,7 +12,7 @@ function PageTransition() {
     const target = document.getElementById(window.location.hash.slice(1))
     window.scrollTo({ top: target?.offsetTop ?? 0, behavior: 'instant' })
   }, [pathname])
-  return pathname.endsWith('/alerts') ? <Starfield /> : null
+  return null
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
