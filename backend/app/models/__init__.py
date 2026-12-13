@@ -71,6 +71,16 @@ class Alert(Base):
     created_at = Column(DateTime, server_default=func.now(), index=True)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
+class CheckFeedback(Base):
+    __tablename__ = "check_feedback"
+    alert_id = Column(ForeignKey("alerts.id"), primary_key=True)
+    source = Column(String(100), primary_key=True)
+    user_id = Column(Integer, index=True, nullable=False)
+    useful = Column(Boolean, nullable=False)
+    record_count = Column(Integer, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+
 class Audit(Base):
     """Audit Trail Model"""
     __tablename__ = "audit_logs"
