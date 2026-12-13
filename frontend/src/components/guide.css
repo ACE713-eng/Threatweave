@@ -1,15 +1,7 @@
-.guide-toggle {
-  position: fixed; z-index: 6; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, 2vw);
-  display: flex; gap: 9px; align-items: center; justify-content: center;
-  min-height: 46px; padding: 0 17px; border: 1px solid #ffffff50; border-radius: 9px;
-  color: #f5fffb; background: #111915; font-size: 15px; box-shadow: 0 4px 22px #0004;
-}
-.guide-toggle svg, .guide .signal-mark, .guide-body span { color: #59facb; }
-.guide-toggle:hover { border-color: #59facb; }
-.guide-toggle[aria-expanded=true] { opacity: 0; }
+.guide .signal-mark { color: #59facb; }
 .guide.industrial {
-  position: fixed; margin: auto 2vw max(16px, env(safe-area-inset-bottom)) auto;
-  width: min(410px, 96vw); max-width: none; max-height: 92dvh; border-radius: 14px;
+  position: fixed; margin: calc(var(--nav-height) + 8px) 2vw auto auto;
+  width: min(410px, 96vw); max-width: none; max-height: calc(100dvh - var(--nav-height) - 22px); border-radius: 14px;
   border: 1px solid #ffffff30; background: #0b100e; color: white; padding: 0;
   box-shadow: 0 18px 75px #0008; overscroll-behavior: contain;
 }
@@ -36,12 +28,18 @@
 .guide form button { background: var(--mint); color: black; width: 44px; height: 44px; font-size: 24px; border-radius: 5px; }
 .guide form button:disabled { opacity: .5; cursor: default; }
 @media(max-width: 580px) {
-  .guide.industrial { margin: auto 0 0; width: 100%; border-radius: 16px 16px 0 0; }
+  .guide.industrial { margin: auto 0 0; width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; }
   .guide form { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-  .guide-toggle { font-size: 14px; padding-inline: 12px; }
 }
 @media(max-height: 500px) {
-  .guide.industrial[open] { max-height: 98dvh; }
+  .guide.industrial[open] { margin-top: auto; margin-bottom: 0; max-height: 98dvh; }
   .guide header { padding-block: 2px; }
   .guide form { padding-block: 8px; }
 }
+.guide .exchange { margin-top: 18px; overflow-wrap: anywhere; }
+.guide .visitor {
+  width: fit-content; max-width: 91%; margin: 0 0 12px auto; padding: 10px 13px;
+  border-radius: 12px 12px 2px 12px; color: #eafff7; background: #1a4436;
+}
+.guide-body { min-height: 0; }
+.guide form, .guide header { flex-shrink: 0; }

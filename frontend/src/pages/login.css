@@ -1,6 +1,6 @@
-.signin { min-height: 100svh; display: flex; flex-direction: column; }
-.signin header { display: flex; align-items: center; justify-content: space-between; padding: 26px 4%; border-bottom: 1px solid #ffffff26; }
-.signin header > a:last-child, .signin form > a { color: #c2cec9; font-size: 14px; }
+.signin { min-height: calc(100svh - var(--nav-height)); display: flex; flex-direction: column; }
+
+.signin form > a { color: #c2cec9; font-size: 14px; }
 .signin a:hover { color: var(--mint); }
 .signin main { display: flex; flex: 1; }
 .signin-panel { display: grid; flex: 1; grid-template-columns: 1.1fr 1fr; align-items: center; }
@@ -34,8 +34,7 @@
 .signin .system-action span { width: 50px; }
 .signin form > a { display: block; margin: 24px auto 0; width: fit-content; }
 @media(max-width: 760px) {
-  .signin header { padding: 20px 5%; }
-  .signin .brand { font-size: 18px; }
+
   .signin-panel { display: flex; flex-direction: column-reverse; justify-content: space-between; }
   .signin form { margin-block: 42px 32px; }
   .signin aside { min-height: 190px; flex: 1; border: none; }

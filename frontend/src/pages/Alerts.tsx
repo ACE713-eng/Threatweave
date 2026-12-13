@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { alertsAPI } from '../services/api'
 import { useAuthStore } from '../store'
 import EvidencePanel from '../components/EvidencePanel'
@@ -133,6 +133,14 @@ export function AlertQueue({demo, embedded = false}: {demo: boolean; embedded?: 
       <h1>Security alerts</h1>
       {!demo && <button className="pill compact" disabled={loading || resolving !== null}
         onClick={() => { setOffset(0); setRequest(request + 1); setExpanded(null) }}>Refresh</button>}
+    </div>}
+    {!embedded && <div className="work-help">
+      <p>{demo ? 'Practice with sample data. Your changes stay in this browser.' : 'Review the evidence before resolving an alert.'}</p>
+      <ul>
+        <li>Filter by severity or status. Use # followed by a number to search loaded alert and log IDs.</li>
+        <li>Open a row to compare collectors, check source quality and try a follow-up search.</li>
+      </ul>
+      <Link to="/docs#alerts">Read the investigation guide ↗</Link>
     </div>}
     <section className="panel alert-queue" aria-label="Alert queue">
       <div className="filters" role="search" aria-label="Filter alerts">

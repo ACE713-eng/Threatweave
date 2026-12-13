@@ -1,5 +1,4 @@
 import { Link, NavLink } from 'react-router-dom'
-import Brand from './Brand'
 import './workspace.css'
 
 interface LayoutProps {
@@ -12,7 +11,6 @@ interface LayoutProps {
 export default function Layout({ children, onLogout, username, demo }: LayoutProps) {
   return <div className="industrial workspace">
     <header className="work-header">
-      <Brand />
       <nav aria-label="Workspace">
         <NavLink to={demo ? '/demo/dashboard' : '/dashboard'}>Overview</NavLink>
         <NavLink to={demo ? '/demo/alerts' : '/alerts'}>Alerts</NavLink>

@@ -22,6 +22,8 @@ TOPICS = {
     "checks": "recommended checks, usefulness ratings and feedback",
     "research": "methodology, research and project repository",
     "login": "signing in or opening a private workspace",
+    "about": "what ThreatWeave is or how the product works",
+    "demo": "fictional sample data or using the demo without an account",
     "docs": "documentation, tutorials, instructions or user manual",
     "rate": "meaning of success rate or dashboard success percentage",
     "score": "interpretation of anomaly score and severity",

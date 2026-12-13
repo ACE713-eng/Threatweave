@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
-import Brand from '../components/Brand'
 import { useAuthStore } from '../store'
 import './login.css'
 
 export default function Login() {
   return <div className="signin industrial">
-    <header><Brand /><Link to="/">← Back home</Link></header>
     <main><SignInPanel /></main>
   </div>
 }
@@ -49,7 +47,7 @@ export function SignInPanel({ embedded = false }: { embedded?: boolean }) {
     </aside>
     <form onSubmit={handleLogin}>
       <Heading className="signin-title">Sign in</Heading>
-      <p>Access your ThreatWeave workspace.</p>
+      <p>Use your workspace username and password to review stored alerts. Choose the demo below to try sample data without an account.</p>
       <label htmlFor="username">Username</label>
       <input id="username" value={username} onChange={event => setUsername(event.target.value)}
         autoComplete="username" autoCapitalize="none" placeholder="Enter username" required />

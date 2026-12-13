@@ -7,6 +7,8 @@ import './guide.css'
 
 const topics = {
   start: 'Where should I begin?',
+  about: 'What is ThreatWeave?',
+  demo: 'Is the demo real data?',
   docs: 'Where are the instructions?',
   rate: 'What does success rate mean?',
   score: 'What does the alert score mean?',
@@ -25,11 +27,13 @@ type Topic = keyof typeof topics
 
 function localMatch(value: string): Topic | undefined {
   const text = value.toLowerCase()
+  if (/what (is|does) threatweave|what does (it|this site) do|how does (threatweave|it) work/.test(text)) return 'about'
+  if (/sample data|demo data|real data|is.*demo|without.*(account|login|sign)|need.*account/.test(text)) return 'demo'
   if (/success rate|accuracy|successful result/.test(text)) return 'rate'
   if (/anomaly|score|risk level/.test(text)) return 'score'
   if (/privacy|private|gemini|share|send.*data|who sees/.test(text)) return 'privacy'
   if (/register|create.*account|sign ?up|setup|install|configure|access.*workspace|unreachable/.test(text)) return 'setup'
-  if (/docs?|documentation|manual|instructions|readme|tutorial/.test(text)) return 'docs'
+  if (/\bdocs?\b|documentation|manual|instructions|readme|tutorial/.test(text)) return 'docs'
   if (/sign ?in|log ?in\b|password|account|credential/.test(text) && !/alert|evidence|event|location/.test(text)) return 'login'
   if (/research|paper|method|github|algorithm|repository/.test(text)) return 'research'
   if (/depend|offline|unavailable|lose a|loss|without|goes down/.test(text)) return 'dependence'
@@ -47,6 +51,8 @@ function guidance(topic: Topic, live: boolean, home: boolean) {
   const overview = home && !live ? '/#demo' : base + '/dashboard'
   const alerts = home && !live ? '/#alerts' : base + '/alerts'
   const examples: Record<Topic, [string, string, string]> = {
+    about: ['ThreatWeave helps analysts trace alerts to the original log records. It groups forwarded copies, checks source quality and suggests which records to look at next.', 'See an investigation', '/#features'],
+    demo: ['The public demo uses fictional records. You can filter alerts, simulate losing a source and try a check without an account. Sign in to work with stored records.', 'Explore sample data', '/#demo'],
     docs: ['Search the documentation for the task you want to complete. Start with the walkthrough of alert #42 or jump to a specific feature.', 'Open documentation', '/docs'],
     rate: ['Success rate is the share of logs whose result is success. For example, 95 successful events out of 100 records gives 95%. This measures recorded outcomes, not model accuracy.', 'Read about metrics', '/docs#overview'],
     score: ['The anomaly score is a numeric signal attached to an alert. Severity sets its review priority. Compare the source records and timing before deciding what happened.', 'Understand alert fields', '/docs#alerts'],
@@ -54,8 +60,8 @@ function guidance(topic: Topic, live: boolean, home: boolean) {
     setup: ['Ask your administrator for an account. For local development, register a user in the FastAPI reference. You can use the demo immediately without signing in.', 'See workspace setup', '/docs#workspace'],
     start: live
       ? ['Start with Open alerts on the overview. Then open Alerts and select View evidence on a row.', 'Open overview', '/dashboard']
-      : ['Start with the sample overview. Check Open alerts, then follow Unusual login location to its original records. No account needed.', 'Try the demo', overview],
-    overview: ['The overview shows log volume, open alerts, severity and the busiest source IPs. Scroll down for recent alerts.', 'See overview', overview],
+      : ['Start with the sample overview. Then open Alerts and choose Unusual login location to see its original records. No account needed.', 'Try the demo', overview],
+    overview: ['The overview shows log volume, open alerts, severity and the busiest source IPs. Use the alerts list to review individual records.', 'See overview', overview],
     alerts: ['Open Alerts and filter by severity or status. Search the loaded rows by title, IP or log ID. Select View evidence for details.', 'Find alerts', alerts],
     evidence: live
       ? ['Choose View evidence, then expand a log under its original event to see the collector, time and related findings.', 'Inspect alerts', evidence]
@@ -69,7 +75,7 @@ function guidance(topic: Topic, live: boolean, home: boolean) {
   return examples[topic]
 }
 
-export default function Guide() {
+export default function Guide({ onOpen }: { onOpen: () => void }) {
   const location = useLocation()
   const signedIn = useAuthStore(state => state.isAuthenticated)
   const live = signedIn && !location.pathname.startsWith('/demo/')
@@ -78,15 +84,16 @@ export default function Guide() {
   const [available, setAvailable] = useState(false)
   const [optIn, setOptIn] = useState(false)
   const [query, setQuery] = useState('')
-  const [answer, setAnswer] = useState<Topic>()
-  const [notice, setNotice] = useState('')
+  const [conversation, setConversation] = useState<{question: string; topic?: Topic; notice?: string}[]>([])
   const [busy, setBusy] = useState(false)
   const pending = useRef<AbortController>()
   const body = useRef<HTMLDivElement>(null)
-  const result = answer && guidance(answer, live, location.pathname === '/')
+  const last = conversation[conversation.length - 1]?.topic
   const choices: Topic[] = (location.pathname.endsWith('/alerts') || ['#alerts', '#sample-42'].includes(location.hash))
     ? ['evidence', 'quality', 'dependence', 'checks']
-    : (location.pathname.endsWith('/dashboard') || location.hash === '#demo') ? ['alerts', 'overview', 'evidence'] : ['start', 'alerts', 'research']
+    : (location.pathname.endsWith('/dashboard') || location.hash === '#demo') ? ['alerts', 'overview', 'evidence'] : location.pathname === '/docs' ? ['rate', 'score', 'privacy']
+    : location.pathname === '/login' || location.hash === '#signin' ? ['setup', 'login', 'start']
+    : ['start', 'alerts', 'research']
 
   useEffect(() => {
     if (!open) return
@@ -101,8 +108,13 @@ export default function Guide() {
 
   useEffect(() => {
     const panel = body.current
-    if (panel && (answer || notice || busy)) panel.scrollTop = panel.scrollHeight
-  }, [answer, notice, busy])
+    if (panel) panel.scrollTop = panel.scrollHeight
+  }, [conversation, busy])
+
+  function respond(question: string, topic?: Topic, notice?: string) {
+    setConversation(previous => [...previous.slice(-9), { question, topic, notice }])
+    setQuery('')
+  }
 
   function reset() {
     pending.current?.abort()
@@ -110,8 +122,7 @@ export default function Guide() {
     setAvailable(false)
     setOptIn(false)
     setQuery('')
-    setAnswer(undefined)
-    setNotice('')
+    setConversation([])
     setBusy(false)
   }
 
@@ -121,6 +132,14 @@ export default function Guide() {
     if (!question || busy) return
     setQuery('')
     let topic = localMatch(question)
+    if (last && /^(what('s| is)? next|next|then what|and then)\??$/i.test(question)) {
+      const next: Partial<Record<Topic, Topic>> = {
+        start: 'overview', overview: 'alerts', alerts: 'evidence', evidence: 'quality',
+        quality: 'dependence', dependence: 'checks', checks: 'research', setup: 'login', login: 'overview',
+      }
+      respond(question, next[last] ?? 'docs')
+      return
+    }
     let message = ''
     if (optIn && available) {
       const request = new AbortController()
@@ -139,39 +158,44 @@ export default function Guide() {
       setBusy(false)
       if (!message) message = 'Using local guidance'
     }
-    setAnswer(topic)
-    setNotice(topic ? message : 'Try asking about alerts, source quality, the demo or signing in.')
+    respond(question, topic, message)
   }
 
   return <>
     <button className="guide-toggle" aria-haspopup="dialog" aria-expanded={open}
-      onClick={() => { setOpen(true); dialog.current?.showModal() }}>
+      onClick={() => { onOpen(); setOpen(true); dialog.current?.showModal() }}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <path d="M4 3h16q2 0 2 2v11q0 2-2 2H9l-6 4V5q0-2 1-2Z" /><path d="M7 9h11m-11 4h7"/>
-      </svg>Guide
+      </svg>Assistant
     </button>
     <dialog ref={dialog} className="guide industrial" aria-labelledby="guide-title" onClose={reset}>
-      <header><Mark /><h2 id="guide-title">ThreatWeave guide</h2>
-        <button aria-label="Close guide" onClick={() => dialog.current?.close()}>×</button>
+      <header><Mark /><h2 id="guide-title">ThreatWeave assistant</h2>
+        <button aria-label="Close assistant" onClick={() => dialog.current?.close()}>×</button>
       </header>
       <div className="guide-body" ref={body}>
         <h3>What are you looking for?</h3>
         {choices.map(key => <button key={key} disabled={busy}
-          onClick={() => { setAnswer(key); setNotice(''); setQuery('') }}>{topics[key]} <span aria-hidden="true">↗</span></button>)}
-        <div role="status">
-          {busy ? 'Finding a destination…' : <>
-            {notice && <small>{notice}</small>}
-            {result && <p>{result[0]}</p>}
-          </>}
+          onClick={() => respond(topics[key], key)}>{topics[key]} <span aria-hidden="true">↗</span></button>)}
+        <div role="log" aria-label="Conversation">
+          {conversation.map(({question, topic, notice}, index) => {
+            const [reply, label, destination] = topic ? guidance(topic, live, location.pathname === '/')
+              : ['I can help with ThreatWeave alerts, evidence, sign-in and setup. Try asking “How do I trace a log?”', 'Browse documentation', '/docs']
+            return <div key={index} className="exchange">
+              <p className="visitor">{question}</p>
+              {notice && <small>{notice}</small>}
+              <p>{reply}</p>
+              <Link to={destination} onClick={() => dialog.current?.close()}>{label} →</Link>
+            </div>
+          })}
         </div>
-        {result && !busy && <Link to={result[2]} onClick={() => dialog.current?.close()}>{result[1]} →</Link>}
+        {busy && <div role="status">Finding an answer…</div>}
       </div>
       <form onSubmit={ask}>
         {available && <label><input type="checkbox" checked={optIn} disabled={busy}
           onChange={event => setOptIn(event.target.checked)} /> Send typed questions to Gemini</label>}
         <small>{optIn ? 'Leave out passwords, IP addresses and log details.' : 'Questions stay in this browser.'}</small>
         <div><input value={query} onChange={event => setQuery(event.target.value)} maxLength={240}
-          aria-label="Ask the guide" placeholder="Ask about ThreatWeave" autoComplete="off" />
+          aria-label="Ask the assistant" placeholder={conversation.length ? 'Ask another question' : 'Ask about ThreatWeave'} autoComplete="off" />
           <button type="submit" disabled={busy || !query.trim()} aria-label="Send question">↑</button></div>
       </form>
     </dialog>

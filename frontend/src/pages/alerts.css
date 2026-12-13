@@ -15,7 +15,7 @@
 .alert-heading { font-size: 16px; font-weight: 550; overflow-wrap: anywhere; }
 .alert-heading small { display: block; font-weight: 400; margin-top: 4px; }
 .alert-summary[aria-expanded=true] { box-shadow: inset 3px 0 var(--mint); }
-.alert-summary { padding-inline: 14px; scroll-margin-top: 98px; }
+.alert-summary { padding-inline: 14px; scroll-margin-top: 22px; }
 .sample-rating { display: flex; gap: 8px; flex-wrap: wrap; padding-block: 8px; }
 .sample-rating button.underline[aria-pressed=true] { background: var(--mint); color: #041a13; }
 .alert-heading small, .alert-summary .score { font: 13px/1.4 var(--mono); }
