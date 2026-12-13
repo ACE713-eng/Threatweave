@@ -15,10 +15,39 @@ html { scroll-padding-top: var(--nav-height); }
 .site-header .menu-toggle { display: none; }
 .site-header .guide-toggle {
   display: inline-flex; justify-content: center; align-items: center; gap: 8px;
-  min-height: 44px; padding: 0 18px; font-size: 14px; font-weight: 550; border-radius: 6px;
-  background: var(--mint); color: #031b13; transition: background .2s;
+  min-height: 46px; padding: 0 17px 0 10px; font-size: 14px; font-weight: 625; border-radius: 10px;
+  background: linear-gradient(112deg, #9cffe4, var(--mint) 65%, #36e9cf); color: #052a22;
+  box-shadow: inset 0 0 0 1px #ffffff4d, 0 0 24px #59facb29; transition: box-shadow .2s;
 }
-.site-header .guide-toggle:hover { background: white; }
+.site-header .guide-toggle:hover, .site-header .guide-toggle.greeting {
+  box-shadow: inset 0 0 0 1px #acffe7, 0 0 0 4px #59facb24, 0 0 28px #59facb42;
+}
+.assistant-icon { width: 32px; height: 32px; flex: none; }
+.greeting .assistant-icon { animation: say-hello .8s ease-in-out; }
+.assistant-eyes { transform-origin: 50% 52%; }
+.greeting .assistant-eyes { animation: blink .3s .55s; }
+@keyframes say-hello {
+  30% { transform: translateY(-3px) rotate(-13deg); }
+  60% { transform: translateY(-1px) rotate(8deg); }
+}
+@keyframes blink { 50% { transform: scaleY(.12); } }
+.guide-invite {
+  position: absolute; top: calc(100% + 9px); right: 3%; display: flex; align-items: center;
+  border-radius: 12px; border: 1px solid #467566; background: #11251f; color: #effffb;
+  font-size: 14px; box-shadow: 0 12px 30px #0005; animation: read-in .25s ease-out;
+}
+.guide-invite::before {
+  content: ''; position: absolute; top: -6px; right: 49px; width: 10px; height: 10px;
+  background: #11251f; border-top: 1px solid #467566; border-left: 1px solid #467566; transform: rotate(45deg);
+}
+.guide-invite button { min-height: 44px; }
+.guide-invite button:first-child { padding: 0 8px 0 15px; }
+.guide-invite strong { color: var(--mint); font-weight: 600; margin-right: 4px; }
+.guide-invite button:last-child { width: 44px; font-size: 21px; color: #b5cdc4; }
+.guide-invite button:hover { color: var(--mint); }
+@media(max-width: 1030px) {
+  .landing .machine-grid { top: max(10%, 68px); }
+}
 @media(max-width: 1030px) {
   :root { --nav-height: 66px; }
   .industrial.site-header { gap: 12px; }
@@ -37,10 +66,12 @@ html { scroll-padding-top: var(--nav-height); }
   .industrial.site-header { gap: 4px; }
   .site-header nav { gap: 13px; font-size: 13px; }
   .site-header .brand { font-size: 0; gap: 0; }
-  .site-header .guide-toggle { padding: 0 11px; font-size: 13px; gap: 6px; }
+  .site-header .guide-toggle { padding: 0 11px 0 7px; font-size: 13px; gap: 4px; }
   .site-header .menu-toggle { width: 40px; }
 }
 @media(max-width: 370px) {
   .site-header nav { gap: 9px; }
-  .site-header .repo-link span, .site-header .guide-toggle svg { display: none; }
+  .site-header .repo-link span { display: none; }
+  .site-header .guide-toggle { padding: 0 6px; gap: 2px; }
+  .guide-toggle .assistant-icon { width: 28px; }
 }
