@@ -10,7 +10,8 @@ import Alerts from './pages/Alerts'
 function PageTransition() {
   const { pathname } = useLocation()
   useLayoutEffect(() => {
-    if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
+    const target = document.getElementById(window.location.hash.slice(1))
+    window.scrollTo({ top: target?.offsetTop ?? 0, behavior: 'instant' })
   }, [pathname])
   return pathname === '/' || pathname === '/login' ? null : <Starfield />
 }

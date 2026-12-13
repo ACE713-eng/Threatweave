@@ -1,5 +1,6 @@
 .industrial {
   --mint: #59facb;
+  --rack-photo: url('/network-rack.webp');
   --edge: clamp(14px, 1.35vw, 36px);
   --mono: 'SFMono-Regular', Consolas, monospace;
   color: white;
@@ -41,8 +42,8 @@
 }
 .rack img {
   position: absolute; top: 75%; width: min(85vw, 124svh); max-width: none;
-  transform: translateY(-50%); mix-blend-mode: screen;
-  mask-image: linear-gradient(transparent 4%, black 27% 74%, transparent), linear-gradient(90deg,transparent,black 6% 94%,transparent);
+  transform: translateY(-50%); filter: saturate(.79) brightness(.86);
+  mask-image: linear-gradient(transparent 6%, black 34% 72%, transparent 96%), linear-gradient(90deg,transparent 2%,black 19% 80%,transparent 98%);
   mask-composite: intersect; animation: dolly 12s ease-in-out infinite alternate;
 }
 @keyframes dolly { to { transform: translateY(-50%) scale(1.07); } }
@@ -111,13 +112,16 @@
 @keyframes read-in { from { opacity: 0; transform: translateY(8px); } }
 .readout dl div { display: flex; gap: 18px; justify-content: space-between; border-top: 1px solid #0003; padding: 14px 0; font-size: 15px; }
 .readout dd { font-family: var(--mono); text-align: right; }
-.study { background: linear-gradient(90deg,black 18%, #0008), url('/network-switch.png') 0 50%/cover; }
+.study { background: linear-gradient(90deg,black 18%, #000a 61%, #0005), var(--rack-photo) 0 50%/cover; }
 .study .story-label, .landing footer div { color: var(--mint); }
 .study h2 { max-width: 14ch; font-size: clamp(43px,6.7vw,140px); }
 .study p { max-width: 44ch; font-size: clamp(17px,1.45vw,30px); letter-spacing: -.025em; margin: 32px 0; }
 .landing footer { display: flex; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid #fff4; padding: 32px 3vw; }
 .landing footer div { font-size: 15.4vw; letter-spacing: -.075em; line-height: 1.15; margin-top: 5vw; }
 .landing footer a:hover { text-decoration: underline; }
+@media(max-width: 960px), (max-width: 1600px) and (max-resolution: 1dppx) {
+  .industrial { --rack-photo: url('/network-rack-small.webp'); }
+}
 @media(max-width: 960px) {
   .rack img { width: min(110vw,115svh); }
   .trace-label { left: 1%; }
