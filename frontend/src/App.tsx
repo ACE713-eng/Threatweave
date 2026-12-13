@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { useAuthStore } from './store'
 import Guide from './components/Guide'
 import Home from './pages/Home'
+import Docs from './pages/Docs'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Alerts from './pages/Alerts'
@@ -28,6 +29,7 @@ export default function App() {
       <PageTransition />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/docs" element={<Docs />} />
         <Route path="/demo/alerts" element={<Alerts demo />} />
         <Route path="/demo/dashboard" element={<Dashboard demo />} />
         <Route path="/login" element={<Login />} />

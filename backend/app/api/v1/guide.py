@@ -22,6 +22,11 @@ TOPICS = {
     "checks": "recommended checks, usefulness ratings and feedback",
     "research": "methodology, research and project repository",
     "login": "signing in or opening a private workspace",
+    "docs": "documentation, tutorials, instructions or user manual",
+    "rate": "meaning of success rate or dashboard success percentage",
+    "score": "interpretation of anomaly score and severity",
+    "privacy": "assistant privacy, Gemini or sharing data",
+    "setup": "registration, setting up a workspace or troubleshooting service access",
     "unknown": "unrelated or unclear request",
 }
 # Process-wide cap bounds cost even when many clients share the public endpoint.

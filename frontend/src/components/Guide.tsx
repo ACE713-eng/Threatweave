@@ -7,6 +7,11 @@ import './guide.css'
 
 const topics = {
   start: 'Where should I begin?',
+  docs: 'Where are the instructions?',
+  rate: 'What does success rate mean?',
+  score: 'What does the alert score mean?',
+  privacy: 'What does the assistant share?',
+  setup: 'How do I get an account?',
   overview: 'Where are my statistics?',
   alerts: 'How do I find an alert?',
   evidence: 'How do I trace a log?',
@@ -20,6 +25,11 @@ type Topic = keyof typeof topics
 
 function localMatch(value: string): Topic | undefined {
   const text = value.toLowerCase()
+  if (/success rate|accuracy|successful result/.test(text)) return 'rate'
+  if (/anomaly|score|risk level/.test(text)) return 'score'
+  if (/privacy|private|gemini|share|send.*data|who sees/.test(text)) return 'privacy'
+  if (/register|create.*account|sign ?up|setup|install|configure|access.*workspace|unreachable/.test(text)) return 'setup'
+  if (/docs?|documentation|manual|instructions|readme|tutorial/.test(text)) return 'docs'
   if (/sign ?in|log ?in\b|password|account|credential/.test(text) && !/alert|evidence|event|location/.test(text)) return 'login'
   if (/research|paper|method|github|algorithm|repository/.test(text)) return 'research'
   if (/depend|offline|unavailable|lose a|loss|without|goes down/.test(text)) return 'dependence'
@@ -37,6 +47,11 @@ function guidance(topic: Topic, live: boolean, home: boolean) {
   const overview = home && !live ? '/#demo' : base + '/dashboard'
   const alerts = home && !live ? '/#alerts' : base + '/alerts'
   const examples: Record<Topic, [string, string, string]> = {
+    docs: ['Search the documentation for the task you want to complete. Start with the walkthrough of alert #42 or jump to a specific feature.', 'Open documentation', '/docs'],
+    rate: ['Success rate is the share of logs whose result is success. For example, 95 successful events out of 100 records gives 95%. This measures recorded outcomes, not model accuracy.', 'Read about metrics', '/docs#overview'],
+    score: ['The anomaly score is a numeric signal attached to an alert. Severity sets its review priority. Compare the source records and timing before deciding what happened.', 'Understand alert fields', '/docs#alerts'],
+    privacy: ['The assistant uses built-in answers. If you enable Gemini, it receives your typed question and a list of topics. Your workspace records are never attached. Keep private details out of the question.', 'Read about the assistant', '/docs#assistant'],
+    setup: ['Ask your administrator for an account. For local development, register a user in the FastAPI reference. You can use the demo immediately without signing in.', 'See workspace setup', '/docs#workspace'],
     start: live
       ? ['Start with Open alerts on the overview. Then open Alerts and select View evidence on a row.', 'Open overview', '/dashboard']
       : ['Start with the sample overview. Check Open alerts, then follow Unusual login location to its original records. No account needed.', 'Try the demo', overview],
@@ -47,7 +62,7 @@ function guidance(topic: Topic, live: boolean, home: boolean) {
       : ['In sample alert #42, expand Identity. Logs #301 and #302 are two copies of event 8241, so they describe one login.', 'Inspect sample #42', evidence],
     quality: [live ? 'Open View evidence and choose Check evidence reliability to compare source quality across samples.' : 'Expand Source quality in the example. See how many identity records passed and how many arrived late or as copies.', 'Review evidence', evidence],
     dependence: [live ? 'Choose View evidence, then Preview source dependence. Compare the queue with and without a feed.' : 'Expand Source dependence and check the box to see what remains if the identity feed goes offline.', 'Compare sources', evidence],
-    checks: [live ? 'Under View evidence, choose Find fresh evidence checks. Run a suggested search and rate its usefulness.' : 'The research section explains how suggested checks are ranked. Sign in to run a check and rate it in your workspace.', live ? 'Find checks' : 'Explore the method', live ? evidence : '/#research'],
+    checks: [live ? 'Under View evidence, choose Find fresh evidence checks. Run a suggested search and rate its usefulness.' : 'Open Suggested checks and analyst feedback. Run the sample check, then rate the example Useful or Unhelpful. It resets when you close the alert.', live ? 'Find checks' : 'Try a sample check', evidence],
     research: ['See how one login produces two records. Try the five evidence views, then follow Explore the method to GitHub.', 'See the example', '/#features'],
     login: live ? ['You are signed in. Open your overview to see your workspace.', 'Open workspace', '/dashboard'] : ['Use your workspace credentials on the sign-in page. For sample data, choose Explore the demo instead.', 'Go to sign in', home ? '/#signin' : '/login'],
   }
