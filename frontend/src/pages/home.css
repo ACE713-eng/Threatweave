@@ -33,7 +33,7 @@
 .machine h1 em { font-style: normal; color: var(--mint); }
 .toggle-motion, .scroll-cue { position: absolute; bottom: 0; padding: 14px 0; }
 .toggle-motion { left: 0; }
-.scroll-cue { right: 0; }
+.scroll-cue { left: 50%; transform: translateX(-50%); }
 .machine a:hover:not(.system-action), .machine button:hover { color: var(--mint); }
 .machine-summary p { max-width: 49ch; margin: 2.2vh auto; font-size: clamp(15px,1.25vw,21px); letter-spacing: -.018em; line-height: 1.4; color: #bdc6c3; text-wrap: balance; }
 .machine-summary .system-action { position: relative; z-index: 1; }
@@ -95,6 +95,8 @@
 .study p { max-width: 44ch; font-size: clamp(17px,1.45vw,30px); letter-spacing: -.025em; margin: 32px 0; }
 .landing footer { display: flex; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid #fff4; padding: 32px 3vw; }
 .landing footer div { font-size: 15.4vw; letter-spacing: -.075em; line-height: 1.15; margin-top: 5vw; }
+.landing footer { padding-bottom: 90px; }
+@media(max-width: 360px) { .scroll-cue { display: none; } }
 .landing footer a:hover { text-decoration: underline; }
 @media(max-width: 960px), (max-width: 1600px) and (max-resolution: 1dppx) {
   .industrial { --rack-photo: url('/network-rack-small.webp'); }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { alertsAPI } from '../services/api'
 import { useAuthStore } from '../store'
 import EvidencePanel from '../components/EvidencePanel'
@@ -35,6 +35,7 @@ function ExampleEvidence({ alert }: { alert: AlertRow }) {
 
 export default function Alerts({demo = false}: {demo?: boolean}) {
   const navigate = useNavigate()
+  const location = useLocation()
   const { logout, user } = useAuthStore()
   const [alerts, setAlerts] = useState<AlertRow[]>([])
   const [expanded, setExpanded] = useState<number | null>(null)
@@ -47,6 +48,17 @@ export default function Alerts({demo = false}: {demo?: boolean}) {
   const [request, setRequest] = useState(0)
   const [more, setMore] = useState(false)
   const [offset, setOffset] = useState(0)
+
+  useEffect(() => {
+    if (demo && new URLSearchParams(location.search).get('sample') === '42') {
+      setQuery('')
+      setStatus('all')
+      setSeverity('all')
+      setExpanded(42)
+      const frame = requestAnimationFrame(() => document.querySelector('.investigation')?.scrollIntoView({block: 'center'}))
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [demo, location.key, location.search])
 
   useEffect(() => {
     if (demo) {

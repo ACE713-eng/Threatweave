@@ -2,6 +2,7 @@
 Configuration Management
 """
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings
 from typing import List
 import os
@@ -48,6 +49,10 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_HOURS: int = 24
     
+    # Optional website navigation assistant
+    GEMINI_API_KEY: SecretStr = SecretStr("")
+    GEMINI_MODEL: str = Field(default="gemini-3.5-flash-lite", pattern=r"^[a-zA-Z0-9.-]+$")
+
     # ML
     ML_MODEL_PATH: str = "/models/anomaly_model.pkl"
     ANOMALY_THRESHOLD: float = 0.7

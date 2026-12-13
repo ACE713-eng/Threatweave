@@ -27,6 +27,8 @@ services:
       NEO4J_PASSWORD: devpassword
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       JWT_SECRET_KEY: dev-secret-not-for-prod
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       ENVIRONMENT: development
       DEBUG: "True"
     command: bash -c "pip install -r requirements.txt && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
