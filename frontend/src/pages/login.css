@@ -7,7 +7,7 @@
 .signin aside {
   display: flex; flex-direction: column; justify-content: space-between; align-self: stretch;
   padding: 6vw 4vw 4vw; border-right: 1px solid #ffffff26;
-  background: radial-gradient(ellipse at center, #0f493854, transparent 68%), url('/network-switch.png') center 60% / 125% auto no-repeat black;
+  background: linear-gradient(black 8%, transparent 43% 58%, black 92%), var(--rack-photo) center / cover no-repeat black;
 }
 .signin aside .story-label { color: var(--mint); }
 .signin aside a { font-size: 20px; letter-spacing: -.035em; width: fit-content; }
@@ -34,6 +34,6 @@
   .signin .brand { font-size: 18px; }
   .signin main { display: flex; flex-direction: column-reverse; justify-content: space-between; }
   .signin form { margin-block: 42px 32px; }
-  .signin aside { min-height: 170px; flex: 1; border: none; background-size: auto, 110% auto; }
+  .signin aside { min-height: 170px; flex: 1; border: none; background-image: linear-gradient(#030404, transparent 44%), var(--rack-photo); background-size: cover; }
   .signin aside > * { display: none; }
 }

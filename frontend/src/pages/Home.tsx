@@ -112,7 +112,10 @@ export default function Home() {
     <Menu />
     <main>
       <section id="intro" className="machine">
-        <div className="rack" aria-hidden="true"><img src="/network-switch.png" alt="" /></div>
+        <picture className="rack" aria-hidden="true">
+          <source media="(max-width: 960px), (max-width: 1600px) and (max-resolution: 1dppx)" srcSet="/network-rack-small.webp" />
+          <img src="/network-rack.webp" alt="" />
+        </picture>
         <a href="#intro" className="hero-mark" aria-label="ThreatWeave home"><Mark /> ThreatWeave</a>
         <div className="machine-grid">
           <h1><span>Trace the evidence</span> behind <em>every alert.</em></h1>
