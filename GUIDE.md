@@ -4,9 +4,9 @@ Open **Assistant** on any page. Choose a common question or type “How do I tra
 
 The local guide runs in the browser. It needs no account, key or running backend. It keeps up to ten exchanges in memory while open. Ask “What next?” to move to the next investigation step. Closing it clears the conversation and Gemini opt-in.
 
-## Connect Gemini on a Windows development machine
+## Start the local API on Windows
 
-Create a key in [Google AI Studio](https://aistudio.google.com/apikey). Use the following steps from the repository root with Python 3.12. Skip installation if you already have the local environment.
+Use the following steps from the repository root with Python 3.12. Skip installation if you already have the local environment.
 
 ```powershell
 python -m venv backend\.venv
@@ -19,11 +19,37 @@ Start the API in a separate terminal with port 8000 available.
 .\backend\.venv\Scripts\python.exe backend\start_local.py
 ```
 
+Keep the terminal open. Verify [API health](http://127.0.0.1:8000/health). For a fresh database, open [API docs](http://127.0.0.1:8000/docs), expand **POST /api/v1/auth/register**, choose **Try it out**, enter your own details and execute once. Use that username and password to [sign in](http://localhost:3000/#signin). The public demo uses fixed samples, separate from your account.
+
+### Which database is in use?
+
+- An explicit `DATABASE_URL` takes priority. To use an existing PostgreSQL server, supply a SQLAlchemy PostgreSQL URL for a dedicated development database in the backend environment and set a private `JWT_SECRET_KEY`. The database user needs permission to create tables. Start that server separately.
+- On a machine provisioned with the ThreatWeave Windows cluster under `%LOCALAPPDATA%\ThreatWeave\Postgres16`, the launcher starts PostgreSQL if needed. It connects to `threatweave_dev` on loopback port 5432 as `threatweave_app`. Keep the password files and JWT secret in the protected `private` folder outside Git. If a file is missing, restore it from a protected backup or reset the corresponding credentials.
+- Without either configuration the launcher uses `%LOCALAPPDATA%\ThreatWeave\preview.db` (SQLite) and generates a session secret unless one is set. Switching databases does not migrate previous records. Installing Python dependencies alone does not install a PostgreSQL server.
+
+To inspect tables on the provisioned PC, use a separate PowerShell terminal.
+
+```powershell
+$pg = "$env:LOCALAPPDATA\ThreatWeave\Postgres16"
+$env:PGPASSFILE = "$pg\private\app.pgpass"
+& "$pg\pgsql\bin\psql.exe" -w -h 127.0.0.1 -U threatweave_app -d threatweave_dev -c '\dt'
+```
+
+Ctrl+C stops the API. The database stays running. After closing clients, you can stop it with `& "$pg\pgsql\bin\pg_ctl.exe" -D "$pg\data" stop -m smart` in that separate terminal.
+
+### Optional Gemini on Windows
+
+Create a key in [Google AI Studio](https://aistudio.google.com/apikey). Stop the API and restart it with the optional flag.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\start_local.py --gemini
+```
+
 Paste your key at the hidden prompt and press Enter. If the environment already supplies `GEMINI_API_KEY`, the launcher skips the prompt. Keep this terminal open. Stop it with Ctrl+C. The launcher keeps a prompted key in process memory and asks again on the next run.
 
 Open [the desktop site](http://localhost:3000/) and reopen **Assistant**. Select **Send typed questions to Gemini**, type “How do I trace a log?” and look for **Matched by Gemini**. Quick questions always use local answers. The [status endpoint](http://localhost:8000/api/v1/guide/status) reports whether a key is present. Only a successful match confirms that the provider accepted it.
 
-The launcher binds to this computer only. The phone preview continues using local answers. By default the launcher uses a separate SQLite preview database under `%LOCALAPPDATA%\ThreatWeave` and creates a fresh session secret on startup. Existing `DATABASE_URL` and `JWT_SECRET_KEY` variables take precedence. A full deployment uses the main backend dependencies and an explicitly configured database.
+The launcher binds to this computer only. The phone preview continues using local answers. A full deployment uses the main backend dependencies and an explicitly configured database.
 
 ## Optional Gemini matching for a deployed API
 
