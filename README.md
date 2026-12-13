@@ -2,6 +2,8 @@
 
 ## AI-Powered Security Log Intelligence Platform
 
+[Try the built-in guide or configure optional Gemini matching](GUIDE.md)
+
 ThreatWeave is a distributed, real-time security log intelligence system that ingests high-volume log streams, applies machine learning for anomaly detection, reconstructs attack paths, and delivers explainable alerts through a live dashboard.
 
 This project demonstrates backend engineering, streaming systems, ML integration in production, and scalable architecture design.

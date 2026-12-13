@@ -1,18 +1,19 @@
 import { useLayoutEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from './store'
+import Guide from './components/Guide'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Alerts from './pages/Alerts'
 
 function PageTransition() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useLayoutEffect(() => {
-    const target = document.getElementById(window.location.hash.slice(1))
+    const target = document.getElementById(hash.slice(1))
     window.scrollTo({ top: target?.offsetTop ?? 0, behavior: 'instant' })
-  }, [pathname])
-  return null
+  }, [pathname, hash])
+  return <Guide key={pathname} />
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {

@@ -1,0 +1,47 @@
+.guide-toggle {
+  position: fixed; z-index: 6; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, 2vw);
+  display: flex; gap: 9px; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 17px; border: 1px solid #ffffff50; border-radius: 9px;
+  color: #f5fffb; background: #111915; font-size: 15px; box-shadow: 0 4px 22px #0004;
+}
+.guide-toggle svg, .guide .signal-mark, .guide-body span { color: #59facb; }
+.guide-toggle:hover { border-color: #59facb; }
+.guide-toggle[aria-expanded=true] { opacity: 0; }
+.guide.industrial {
+  position: fixed; margin: auto 2vw max(16px, env(safe-area-inset-bottom)) auto;
+  width: min(410px, 96vw); max-width: none; max-height: 92dvh; border-radius: 14px;
+  border: 1px solid #ffffff30; background: #0b100e; color: white; padding: 0;
+  box-shadow: 0 18px 75px #0008; overscroll-behavior: contain;
+}
+.guide[open] { display: flex; flex-direction: column; animation: read-in .22s; }
+.guide::backdrop { background: #0007; }
+.guide header, .guide form div, .guide-body button, .guide label { display: flex; align-items: center; gap: 10px; }
+.guide header { padding: 9px 12px 9px 20px; border-bottom: 1px solid #ffffff21; }
+.guide .signal-mark { font-size: 24px; margin-bottom: .28em; }
+.guide h2 { font-size: 18px; font-weight: 530; letter-spacing: -.035em; }
+.guide header button { margin-left: auto; font-size: 26px; width: 44px; height: 44px; }
+.guide-body { padding: 20px; overflow-y: auto; }
+.guide h3 { font-size: 25px; letter-spacing: -.05em; margin-bottom: 12px; }
+.guide-body button { text-align: left; justify-content: space-between; width: 100%; padding-block: 11px; border-bottom: 1px solid #ffffff20; font-size: 15px; }
+.guide-body button:hover, .guide-body a { color: var(--mint); }
+.guide-body a { display: inline-block; font-size: 15px; padding-block: 10px; }
+.guide [role=status]:not(:empty) { margin-top: 18px; }
+.guide p { font-size: 15px; line-height: 1.5; color: #dbe7e1; }
+.guide form { padding: 16px 20px 20px; background: #141b18; }
+.guide label { font-size: 14px; margin-bottom: 8px; }
+.guide input[type=checkbox] { accent-color: var(--mint); width: 18px; height: 18px; }
+.guide small { display: block; color: #b5c4be; margin-bottom: 10px; }
+.guide form div { background: #080e0c; padding: 4px 4px 4px 14px; border: 1px solid #ffffff40; border-radius: 7px; }
+.guide form div input { flex: 1; min-width: 0; font-size: 16px; background: transparent; }
+.guide form button { background: var(--mint); color: black; width: 44px; height: 44px; font-size: 24px; border-radius: 5px; }
+.guide form button:disabled { opacity: .5; cursor: default; }
+@media(max-width: 580px) {
+  .guide.industrial { margin: auto 0 0; width: 100%; border-radius: 16px 16px 0 0; }
+  .guide form { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .guide-toggle { font-size: 14px; padding-inline: 12px; }
+}
+@media(max-height: 500px) {
+  .guide.industrial[open] { max-height: 98dvh; }
+  .guide header { padding-block: 2px; }
+  .guide form { padding-block: 8px; }
+}
