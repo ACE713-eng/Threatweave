@@ -54,6 +54,6 @@ export default function SiteHeader() {
         </Link>}
       </div>
     </nav>
-    <Guide key={pathname} onOpen={() => setOpen(false)} />
+    <Guide key={pathname} menuOpen={open} onOpen={() => setOpen(false)} />
   </header>
 }

@@ -1,4 +1,4 @@
-.guide .signal-mark { color: #59facb; }
+.guide .assistant-icon { color: #11251f; background: var(--mint); border-radius: 10px; }
 .guide.industrial {
   position: fixed; margin: calc(var(--nav-height) + 8px) 2vw auto auto;
   width: min(410px, 96vw); max-width: none; max-height: calc(100dvh - var(--nav-height) - 22px); border-radius: 14px;
@@ -9,7 +9,6 @@
 .guide::backdrop { background: #0007; }
 .guide header, .guide form div, .guide-body button, .guide label { display: flex; align-items: center; gap: 10px; }
 .guide header { padding: 9px 12px 9px 20px; border-bottom: 1px solid #ffffff21; }
-.guide .signal-mark { font-size: 24px; margin-bottom: .28em; }
 .guide h2 { font-size: 18px; font-weight: 530; letter-spacing: -.035em; }
 .guide header button { margin-left: auto; font-size: 26px; width: 44px; height: 44px; }
 .guide-body { padding: 20px; overflow-y: auto; }

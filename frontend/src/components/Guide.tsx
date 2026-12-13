@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store'
 import apiClient from '../services/api'
-import Mark from './Mark'
 import './guide.css'
 
 const topics = {
@@ -75,12 +74,27 @@ function guidance(topic: Topic, live: boolean, home: boolean) {
   return examples[topic]
 }
 
-export default function Guide({ onOpen }: { onOpen: () => void }) {
+const welcomeKey = 'threatweave-assistant-seen'
+
+function AssistantIcon() {
+  return <svg className="assistant-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M5 16.5C5 10.7 9.3 7 15.6 7S26 10.7 26 16.5 21.7 26 15.6 26c-1.6 0-3-.2-4.3-.7L6 27l1.1-4.5A9.4 9.4 0 0 1 5 16.5Z" fill="currentColor" />
+    <g className="assistant-eyes" stroke="#74ffe1" strokeWidth="2.6" strokeLinecap="round">
+      <path d="M12.2 15v3M19 15v3" />
+    </g>
+    <path d="M25 1c.7 3.9 1.8 5 5.6 5.8-3.8.8-4.9 1.9-5.6 5.8-.8-3.9-1.9-5-5.7-5.8C23.1 6 24.2 4.9 25 1Z" fill="#fff" stroke="#08342c" strokeWidth="1.2" />
+  </svg>
+}
+
+export default function Guide({ onOpen, menuOpen }: { onOpen: () => void; menuOpen: boolean }) {
   const location = useLocation()
   const signedIn = useAuthStore(state => state.isAuthenticated)
   const live = signedIn && !location.pathname.startsWith('/demo/')
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
+  const [welcome, setWelcome] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const invitation = useRef<HTMLDivElement>(null)
   const [available, setAvailable] = useState(false)
   const [optIn, setOptIn] = useState(false)
   const [query, setQuery] = useState('')
@@ -94,6 +108,52 @@ export default function Guide({ onOpen }: { onOpen: () => void }) {
     : (location.pathname.endsWith('/dashboard') || location.hash === '#demo') ? ['alerts', 'overview', 'evidence'] : location.pathname === '/docs' ? ['rate', 'score', 'privacy']
     : location.pathname === '/login' || location.hash === '#signin' ? ['setup', 'login', 'start']
     : ['start', 'alerts', 'research']
+
+  useEffect(() => {
+    if (open || menuOpen || location.pathname !== '/' || location.hash) {
+      setWelcome(false)
+      return
+    }
+    if (sessionStorage.getItem(welcomeKey)) return
+
+    const show = window.setTimeout(() => {
+      if (window.scrollY > 30 || document.hidden) return
+      sessionStorage.setItem(welcomeKey, 'yes')
+      setWelcome(true)
+    }, 2200)
+    return () => window.clearTimeout(show)
+  }, [location.pathname, location.hash, menuOpen, open])
+
+  useEffect(() => {
+    if (!welcome) return
+    function hide() {
+      if (!invitation.current?.contains(document.activeElement)) setWelcome(false)
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') dismissWelcome()
+    }
+    const timeout = window.setTimeout(hide, 8000)
+    window.addEventListener('scroll', hide, {passive: true})
+    window.addEventListener('keydown', escape)
+    return () => {
+      window.clearTimeout(timeout)
+      window.removeEventListener('scroll', hide)
+      window.removeEventListener('keydown', escape)
+    }
+  }, [welcome])
+
+  function dismissWelcome() {
+    if (invitation.current?.contains(document.activeElement)) trigger.current?.focus()
+    setWelcome(false)
+  }
+
+  function openAssistant() {
+    sessionStorage.setItem(welcomeKey, 'yes')
+    dismissWelcome()
+    onOpen()
+    setOpen(true)
+    dialog.current?.showModal()
+  }
 
   useEffect(() => {
     if (!open) return
@@ -162,14 +222,16 @@ export default function Guide({ onOpen }: { onOpen: () => void }) {
   }
 
   return <>
-    <button className="guide-toggle" aria-haspopup="dialog" aria-expanded={open}
-      onClick={() => { onOpen(); setOpen(true); dialog.current?.showModal() }}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-        <path d="M4 3h16q2 0 2 2v11q0 2-2 2H9l-6 4V5q0-2 1-2Z" /><path d="M7 9h11m-11 4h7"/>
-      </svg>Assistant
+    <button ref={trigger} className={welcome ? 'guide-toggle greeting' : 'guide-toggle'}
+      aria-label="Assistant" aria-haspopup="dialog" aria-expanded={open} onClick={openAssistant}>
+      <AssistantIcon /><span>Assistant</span>
     </button>
+    {welcome && <div ref={invitation} className="guide-invite">
+      <button onClick={openAssistant} aria-haspopup="dialog"><strong>Need help?</strong> Ask me <span aria-hidden="true">↗</span></button>
+      <button aria-label="Dismiss invitation" onClick={dismissWelcome}>×</button>
+    </div>}
     <dialog ref={dialog} className="guide industrial" aria-labelledby="guide-title" onClose={reset}>
-      <header><Mark /><h2 id="guide-title">ThreatWeave assistant</h2>
+      <header><AssistantIcon /><h2 id="guide-title">ThreatWeave assistant</h2>
         <button aria-label="Close assistant" onClick={() => dialog.current?.close()}>×</button>
       </header>
       <div className="guide-body" ref={body}>

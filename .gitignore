@@ -6,6 +6,7 @@
 .pnp.js
 
 # Backend runtime logs
+/backend/.venv/
 /backend/logs/
 /logs/
 
