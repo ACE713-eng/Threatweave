@@ -6,6 +6,14 @@ import { useAuthStore } from '../store'
 import './login.css'
 
 export default function Login() {
+  return <div className="signin industrial">
+    <header><Brand /><Link to="/">← Back home</Link></header>
+    <main><SignInPanel /></main>
+  </div>
+}
+
+export function SignInPanel({ embedded = false }: { embedded?: boolean }) {
+  const Heading = embedded ? 'h2' : 'h1'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
@@ -31,33 +39,33 @@ export default function Login() {
     }
   }
 
-  return <div className="signin industrial">
-    <header><Brand /><Link to="/">← Back home</Link></header>
-    <main>
-      <aside>
-        <span className="story-label">Alert investigation</span>
-        <a href="/#features">See how evidence is traced ↗</a>
-      </aside>
-      <form onSubmit={handleLogin}>
-        <h1>Sign in</h1>
-        <p>Access your ThreatWeave workspace.</p>
-        <label htmlFor="username">Username</label>
-        <input id="username" value={username} onChange={event => setUsername(event.target.value)}
-          autoComplete="username" autoCapitalize="none" placeholder="Enter username" required />
-        <label htmlFor="password">Password</label>
-        <div className="password-field">
-          <input id="password" type={visible ? 'text' : 'password'} value={password}
-            onChange={event => setPassword(event.target.value)} autoComplete="current-password"
-            placeholder="Enter password" required />
-          <button type="button" aria-label={visible ? 'Hide password' : 'Show password'}
-            onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'}</button>
-        </div>
-        {error && <p role="alert">{error}</p>}
-        <button type="submit" className="system-action" disabled={loading}>
-          <span aria-hidden="true">→</span><strong>{loading ? 'Signing in…' : 'Sign in'}</strong>
-        </button>
-        <Link to="/demo/dashboard">Explore the demo</Link>
-      </form>
-    </main>
+  return <div className="signin-panel">
+    <aside>
+      <img src="/datacenter-3400.webp" alt="" loading={embedded ? 'lazy' : 'eager'}
+        srcSet="/datacenter-1080.webp 1080w, /datacenter-3400.webp 3400w"
+        sizes="(max-width: 760px) 100vw, max(55vw, 165vh)" />
+      <span className="story-label">Alert investigation</span>
+      <Link to="/#features">See how evidence is traced ↗</Link>
+    </aside>
+    <form onSubmit={handleLogin}>
+      <Heading className="signin-title">Sign in</Heading>
+      <p>Access your ThreatWeave workspace.</p>
+      <label htmlFor="username">Username</label>
+      <input id="username" value={username} onChange={event => setUsername(event.target.value)}
+        autoComplete="username" autoCapitalize="none" placeholder="Enter username" required />
+      <label htmlFor="password">Password</label>
+      <div className="password-field">
+        <input id="password" type={visible ? 'text' : 'password'} value={password}
+          onChange={event => setPassword(event.target.value)} autoComplete="current-password"
+          placeholder="Enter password" required />
+        <button type="button" aria-label={visible ? 'Hide password' : 'Show password'}
+          onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'}</button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <button type="submit" className="system-action" disabled={loading}>
+        <span aria-hidden="true">→</span><strong>{loading ? 'Signing in…' : 'Sign in'}</strong>
+      </button>
+      <Link to={embedded ? '/#demo' : '/demo/dashboard'}>Explore the demo</Link>
+    </form>
   </div>
 }
