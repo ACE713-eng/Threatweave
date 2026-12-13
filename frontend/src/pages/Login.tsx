@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
+import { demoOnly } from '../services/api'
 import { useAuthStore } from '../store'
 import './login.css'
 
@@ -46,7 +47,8 @@ export function SignInPanel({ embedded = false }: { embedded?: boolean }) {
       <Link to="/#features">See how evidence is traced ↗</Link>
     </aside>
     <form onSubmit={handleLogin}>
-      <Heading className="signin-title">Sign in</Heading>
+      <Heading className="signin-title">{demoOnly ? 'Public demo' : 'Sign in'}</Heading>
+      {demoOnly ? <p>Explore sample alerts without an account. Workspace sign-in is unavailable on this deployment.</p> : <>
       <p>Use your workspace username and password to review stored alerts. Choose the demo below to try sample data without an account.</p>
       <label htmlFor="username">Username</label>
       <input id="username" value={username} onChange={event => setUsername(event.target.value)}
@@ -63,6 +65,7 @@ export function SignInPanel({ embedded = false }: { embedded?: boolean }) {
       <button type="submit" className="system-action" disabled={loading}>
         <span aria-hidden="true">→</span><strong>{loading ? 'Signing in…' : 'Sign in'}</strong>
       </button>
+      </>}
       <Link to={embedded ? '/#demo' : '/demo/dashboard'}>Explore the demo</Link>
     </form>
   </div>

@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000/api/v1' : '')
+export const demoOnly = !API_BASE_URL
 
 const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -11,6 +12,7 @@ const apiClient: AxiosInstance = axios.create({
 
 // Add token to requests
 apiClient.interceptors.request.use((config) => {
+  if (demoOnly) throw new Error("Workspace API is not configured")
   const token = localStorage.getItem('token')
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`
