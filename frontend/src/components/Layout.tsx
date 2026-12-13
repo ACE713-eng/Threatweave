@@ -15,7 +15,7 @@ export default function Layout({ children, onLogout, username, demo }: LayoutPro
       <Brand />
       <nav aria-label="Workspace">
         <NavLink to={demo ? '/demo/dashboard' : '/dashboard'}>Overview</NavLink>
-        {demo ? <a href="#recent">Recent alerts</a> : <NavLink to="/alerts">Alerts</NavLink>}
+        <NavLink to={demo ? '/demo/alerts' : '/alerts'}>Alerts</NavLink>
       </nav>
       <div className="account">
         {demo ? <><span>Sample data</span><Link to="/" className="pill compact">Exit demo</Link></>

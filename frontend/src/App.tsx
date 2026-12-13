@@ -17,6 +17,7 @@ export default function App() {
       <Starfield />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/demo/alerts" element={<Alerts demo />} />
         <Route path="/demo/dashboard" element={<Dashboard demo />} />
         <Route path="/login" element={<Login />} />
         <Route

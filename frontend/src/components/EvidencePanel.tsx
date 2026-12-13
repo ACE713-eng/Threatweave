@@ -35,7 +35,7 @@ export default function EvidencePanel({ alertId }: {alertId: number}) {
 
   if (error) return <p role="alert">Could not load evidence for this alert.</p>
   if (!groups) return <p role="status">Loading evidence…</p>
-  return <section aria-label="Alert evidence" className="space-y-3 text-sm text-gray-300">
+  return <section aria-label="Alert evidence" className="evidence space-y-3 text-sm text-gray-300">
     {groups.map(group => <div key={group.records[0].id} className="rounded bg-dark-800 p-3">
       <p className="font-semibold text-white">{group.source ?? 'Unknown source'} · {group.event_id ?? 'Unknown original event ID'}</p>
       {group.records.map(record => <details key={record.id} className="mt-2">
