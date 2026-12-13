@@ -1,17 +1,5 @@
-.console-menu {
-  position: fixed; right: var(--edge); top: var(--edge); z-index: 5;
-  width: max(31vw, 320px); padding: 7px; border-radius: 7px;
-  background: #292b2bef; backdrop-filter: blur(16px);
-}
-.console-menu > div, .console-menu button { display: flex; align-items: center; }
-.console-menu > div { justify-content: space-between; }
-.console-menu button { gap: 14px; padding: 0 15px; height: 42px; }
-.console-menu button i { width: 36px; height: 7px; border-block: 2px dotted; transform: skew(30deg); }
-.console-menu button:hover, .console-menu a:not(.system-action):hover, .machine a:hover, .machine button:hover { color: var(--mint); }
-.console-menu nav { padding: 22px 14px 12px; max-height: calc(100dvh - 108px); overflow-y: auto; }
-.console-menu nav a { display: block; border-top: 1px solid #ffffff35; font-size: clamp(22px,2vw,38px); padding: 6px 0; letter-spacing: -.04em; }
 .machine {
-  position: relative; height: 100svh; min-height: 700px; overflow: hidden;
+  position: relative; height: calc(100svh - var(--nav-height)); min-height: 620px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 64%, #10312a 0, #080e0c 46%, #050706 76%);
 }
 .rack {
@@ -25,9 +13,9 @@
   mask-composite: intersect; animation: dolly 12s ease-in-out infinite alternate;
 }
 @keyframes dolly { to { transform: translateY(-50%) scale(1.07); } }
-.hero-mark { position: absolute; left: 3vw; top: var(--edge); height: 56px; font-size: 23px; letter-spacing: -.055em; font-weight: 550; display: flex; align-items: center; gap: 10px; }
-.hero-mark .signal-mark { font-size: 32px; color: var(--mint); margin-bottom: .28em; }
-.machine-grid { position: absolute; inset: 13% 3vw var(--edge); text-align: center; }
+
+
+.machine-grid { position: absolute; inset: 6% 3vw var(--edge); text-align: center; }
 .machine h1 { font-size: min(7vw,10svh); line-height: .99; letter-spacing: -.067em; font-weight: 440; }
 .machine h1 span { display: block; }
 .machine h1 em { font-style: normal; color: var(--mint); }
@@ -66,7 +54,7 @@
 .demo-heading a { color: var(--mint); padding-block: 12px; font-size: 15px; }
 .demo-help { color: var(--muted); max-width: 68ch; }
 .demo-heading a:hover, .sample-jump:hover { text-decoration: underline; }
-#alerts { margin-top: clamp(36px, 5vw, 78px); scroll-margin-top: 98px; }
+#alerts { margin-top: clamp(36px, 5vw, 78px); scroll-margin-top: 22px; }
 .signin.home-signin { min-height: auto; border-top: 1px solid #ffffff26; }
 .home-signin .signin-panel { min-height: min(810px, 93svh); }
 .home-signin form { margin-block: 100px 76px; }
@@ -125,14 +113,14 @@
   .trace-label.alert-link { right: 1%; }
 }
 @media(max-width: 700px) {
-  .console-menu { width: auto; min-width: 48%; }
-  .console-menu button { padding: 0 7px; gap: 7px; }
-  .console-menu button i { width: 19px; }
-  .console-menu .system-action strong { padding: 0 10px; }
-  .console-menu .system-action span { display: none; }
-  .hero-mark { font-size: 17px; gap: 5px; }
-  .hero-mark .signal-mark { font-size: 22px; }
-  .machine-grid { top: 17%; }
+
+
+
+
+
+
+
+  .machine-grid { top: 10%; }
   .rack img { width: min(166vw,97svh); top: 72%; }
   .machine h1 { font-size: min(10.65vw, 9svh); }
   .machine-summary p { max-width: 34ch; margin-block: 20px; }
@@ -145,8 +133,4 @@
   .collectors::before { inset: -26px 23%; }
   .collectors::after { inset: -51px 50% -51px auto; height: auto; width: 1px; background: linear-gradient(#12755a 25px, transparent 25px calc(100% - 25px), #12755a calc(100% - 25px)); }
   .inspector { grid-template-columns: 1fr; gap: 38px; }
-}
-@media(max-width: 370px) {
-  .hero-mark .signal-mark { display: none; }
-  .console-menu button i { display: none; }
 }

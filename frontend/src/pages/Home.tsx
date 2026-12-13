@@ -27,52 +27,6 @@ const features = [
 
 const prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function Menu() {
-  const signedIn = useAuthStore(state => state.isAuthenticated)
-  const [open, setOpen] = useState(false)
-  const toggle = useRef<HTMLButtonElement>(null)
-  const header = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    function close(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false)
-        toggle.current?.focus()
-      }
-    }
-    function dismiss(event: PointerEvent) {
-      if (!header.current?.contains(event.target as Node)) setOpen(false)
-    }
-    window.addEventListener('keydown', close)
-    window.addEventListener('pointerdown', dismiss)
-    return () => {
-      window.removeEventListener('keydown', close)
-      window.removeEventListener('pointerdown', dismiss)
-    }
-  }, [open])
-
-  return <header ref={header} className="console-menu">
-    <div>
-      <button ref={toggle} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="navigation">
-        <i aria-hidden="true" />{open ? 'Close' : 'Menu'}
-      </button>
-      <Link className="system-action" onClick={() => setOpen(false)} to={signedIn ? '/dashboard' : '/#signin'}>
-        <span aria-hidden="true">→</span><strong>{signedIn ? 'Dashboard' : 'Sign in'}</strong>
-      </Link>
-    </div>
-    <nav hidden={!open} id="navigation" aria-label="Main" onClick={() => setOpen(false)}>
-      <Link to="/#intro">Introduction</Link>
-      <Link to="/#features">Features</Link>
-      <Link to="/#demo">Explore demo</Link>
-      <Link to="/#alerts">Security alerts</Link>
-      <Link to="/#research">Research</Link>
-      <Link to="/docs">Documentation</Link>
-      <a href="https://github.com/ACE713-eng/Threatweave">GitHub ↗</a>
-    </nav>
-  </header>
-}
-
 export default function Home() {
   const signedIn = useAuthStore(state => state.isAuthenticated)
   const [selected, setSelected] = useState(0)
@@ -115,14 +69,12 @@ export default function Home() {
   }
 
   return <div className={paused ? 'industrial landing still' : 'industrial landing'} ref={root}>
-    <Menu />
     <main>
       <section id="intro" className="machine">
         <picture className="rack" aria-hidden="true">
           <source media="(max-width: 960px), (max-width: 1600px) and (max-resolution: 1dppx)" srcSet="/network-rack-small.webp" />
           <img src="/network-rack.webp" alt="" />
         </picture>
-        <a href="#intro" className="hero-mark" aria-label="ThreatWeave home"><Mark /> ThreatWeave</a>
         <div className="machine-grid">
           <h1><span>Trace the evidence</span> behind <em>every alert.</em></h1>
           <Link className="trace-label" to="/#sample-42">Event 8241</Link>
@@ -140,7 +92,7 @@ export default function Home() {
       </section>
       <section className="signal-story" id="features">
         <div className="story-heading">
-          <div className="story-label">Sample investigation</div>
+          <div className="story-label">Sample investigation · Select a feature to compare the records</div>
           <h2>Two records.<br /><span>One login.</span></h2>
         </div>
         <div className="signal-flow" aria-label="Two collectors forward the same login to one alert">

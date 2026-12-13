@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from './store'
-import Guide from './components/Guide'
+import SiteHeader from './components/SiteHeader'
 import Home from './pages/Home'
 import Docs from './pages/Docs'
 import Login from './pages/Login'
@@ -15,7 +15,7 @@ function PageTransition() {
     if (target) target.scrollIntoView({ behavior: 'auto' })
     else if (hash !== '#sample-42') window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, hash, key])
-  return <Guide key={pathname} />
+  return <SiteHeader />
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {

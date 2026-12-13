@@ -1,6 +1,6 @@
 .docs { padding: 54px max(6%, (100% - 1230px)/2) 110px; min-height: 100svh; }
 .docs header { margin-bottom: clamp(40px, 6vw, 88px); }
-.docs h1 { font-size: clamp(34px, 8vw, 112px); line-height: 1.05; letter-spacing: -.065em; margin: 42px 0 18px; }
+.docs h1 { font-size: clamp(34px, 8vw, 112px); line-height: 1.05; letter-spacing: -.065em; margin: 0 0 18px; }
 .docs header p { font-size: clamp(17px, 2vw, 24px); color: #becfc8; letter-spacing: -.025em; }
 .doc-layout { display: grid; grid-template-columns: minmax(245px, 1fr) minmax(0, 2.4fr); gap: 7%; align-items: start; }
 .doc-layout nav { display: grid; position: sticky; top: 96px; max-height: calc(100dvh - 112px); overflow: auto; }
@@ -10,7 +10,7 @@
 .docs nav :focus-visible { outline-offset: -3px; }
 .docs a, .docs button, .docs nav a:hover { color: var(--mint); }
 .docs a:hover, .docs button:hover { text-decoration: underline; }
-.chapters section { scroll-margin-top: 98px; border-top: 1px solid #ffffff40; padding: 26px 0 58px; }
+.chapters section { scroll-margin-top: 22px; border-top: 1px solid #ffffff40; padding: 26px 0 58px; }
 .chapters h2 { font-size: clamp(28px, 3vw, 44px); letter-spacing: -.045em; line-height: 1.14; }
 .chapters :target h2 { color: var(--mint); }
 .chapters p { font-size: 18px; margin-top: 18px; line-height: 1.5; }

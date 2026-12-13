@@ -118,6 +118,11 @@ export default function Dashboard({demo = false}: {demo?: boolean}) {
         {loading ? 'Refreshing…' : 'Refresh'}
       </button>}
     </div>
+    <p className="work-help">{demo
+      ? 'Start with six open alerts. Compare their severity, then open Alerts to investigate the unusual login in sample #42.'
+      : 'Start with open alerts and check the severity breakdown. Use Refresh to get the latest records, then open Alerts to review the evidence.'}
+      {' '}<Link to="/docs#overview">How to read these metrics ↗</Link>
+    </p>
     {error && <p role="alert">Could not refresh the overview. Try again or sign in again.</p>}
     {data && <Summary data={data} demo={demo} />}
   </Layout>

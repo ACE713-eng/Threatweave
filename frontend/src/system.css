@@ -22,7 +22,7 @@ button:disabled { opacity: .6; cursor: wait; }
 .signal-mark i { width: .23em; height: .77em; background: currentColor; border-radius: .3em 0; }
 .signal-mark i:nth-child(2) { transform: translateY(.14em); }
 .signal-mark i:last-child { transform: translateY(.28em); }
-.system-action, .console-menu button, .toggle-motion, .scroll-cue, .story-label {
+.system-action, .toggle-motion, .scroll-cue, .story-label {
   font: 500 12px/1.2 var(--mono);
   text-transform: uppercase;
 }

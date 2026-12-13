@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store'
 import './docs.css'
 
@@ -80,13 +80,18 @@ const chapters = [
 ]
 
 export default function Docs() {
+  const { key } = useLocation()
+  // A chapter link from the assistant may point outside the current search results.
+  return <Documentation key={key} />
+}
+
+function Documentation() {
   const [query, setQuery] = useState('')
   const signedIn = useAuthStore(state => state.isAuthenticated)
   const matches = chapters.filter(chapter =>
     [chapter.title, chapter.intro, ...chapter.steps].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return <main className="industrial docs">
     <header>
-      <Link to="/">← ThreatWeave</Link>
       <h1>Documentation</h1>
       <p>Trace a login, check the source and decide what to review next.</p>
     </header>
