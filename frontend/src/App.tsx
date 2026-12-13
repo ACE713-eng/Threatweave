@@ -1,10 +1,19 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from './store'
 import Starfield from './components/Starfield'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Alerts from './pages/Alerts'
+
+function PageTransition() {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
+  return pathname === '/' ? null : <Starfield />
+}
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -14,7 +23,7 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
-      <Starfield />
+      <PageTransition />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/demo/alerts" element={<Alerts demo />} />

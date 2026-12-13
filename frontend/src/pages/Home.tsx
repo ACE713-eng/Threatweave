@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Brand from '../components/Brand'
+import Mark from '../components/Mark'
 import { useAuthStore } from '../store'
 import './home.css'
 
@@ -22,58 +22,142 @@ const features = [
   ] }
 ]
 
-export default function Home() {
+const prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+function Menu() {
   const signedIn = useAuthStore(state => state.isAuthenticated)
-  const [selected, setSelected] = useState(0)
-  const feature = features[selected]
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const header = useRef<HTMLElement>(null)
+
   useEffect(() => {
-    if (window.location.hash === '#features') document.getElementById('features')?.scrollIntoView()
+    if (!open) return
+    function close(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }
+    function dismiss(event: PointerEvent) {
+      if (!header.current?.contains(event.target as Node)) setOpen(false)
+    }
+    window.addEventListener('keydown', close)
+    window.addEventListener('pointerdown', dismiss)
+    return () => {
+      window.removeEventListener('keydown', close)
+      window.removeEventListener('pointerdown', dismiss)
+    }
+  }, [open])
+
+  return <header ref={header} className="console-menu">
+    <div>
+      <button ref={toggle} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="navigation">
+        <i aria-hidden="true" />{open ? 'Close' : 'Menu'}
+      </button>
+      <Link className="system-action" to={signedIn ? '/dashboard' : '/login'}>
+        <span aria-hidden="true">→</span><strong>{signedIn ? 'Dashboard' : 'Sign in'}</strong>
+      </Link>
+    </div>
+    <nav hidden={!open} id="navigation" aria-label="Main" onClick={() => setOpen(false)}>
+      <a href="#intro">Introduction</a>
+      <a href="#features">Features</a>
+      <a href="#research">Research</a>
+      <Link to="/demo/dashboard">Explore demo</Link>
+      <a href="https://github.com/ACE713-eng/Threatweave">GitHub ↗</a>
+    </nav>
+  </header>
+}
+
+export default function Home() {
+  const [selected, setSelected] = useState(0)
+  const [paused, setPaused] = useState(() => prefersStill.matches || localStorage.getItem('skyPaused') === 'yes')
+  const root = useRef<HTMLDivElement>(null)
+  const feature = features[selected]
+
+  useEffect(() => {
+    const followSystem = () => setPaused(prefersStill.matches || localStorage.getItem('skyPaused') === 'yes')
+    prefersStill.addEventListener('change', followSystem)
+    return () => prefersStill.removeEventListener('change', followSystem)
   }, [])
-  return <div className="landing">
-    <header className="public-nav">
-      <Brand />
-      <nav aria-label="Main">
-        <a href="#features">Features</a>
-        <a href="#research">Research</a>
-        <a href="https://github.com/ACE713-eng/Threatweave" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-      </nav>
-      <Link className="pill compact" to={signedIn ? '/dashboard' : '/login'}>{signedIn ? 'Dashboard' : 'Sign in'} <span aria-hidden="true">↗</span></Link>
-    </header>
+
+  useEffect(() => {
+    const scene = root.current!
+    if (paused) return
+    const diagram = scene.querySelector<HTMLElement>('.signal-flow')!
+    let frame = 0
+    function update() {
+      frame = 0
+      const scroll = Math.min(1, window.scrollY / window.innerHeight)
+      const fraction = 1 - diagram.getBoundingClientRect().top / window.innerHeight
+      scene.style.setProperty('--travel', String(scroll))
+      diagram.style.setProperty('--progress', String(Math.min(1, Math.max(0, fraction))))
+    }
+    function move() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', move, {passive: true})
+    return () => {
+      window.removeEventListener('scroll', move)
+      cancelAnimationFrame(frame)
+    }
+  }, [paused])
+
+  function toggleMotion() {
+    localStorage.setItem('skyPaused', paused ? 'no' : 'yes')
+    setPaused(!paused)
+  }
+
+  return <div className={paused ? 'industrial landing still' : 'industrial landing'} ref={root}>
+    <Menu />
     <main>
-      <section className="hero">
-        <div className="hero-copy">
-          <h1>ThreatWeave</h1>
-          <p>Trace security alerts to their source, assess evidence quality, and decide what to investigate next.</p>
-          <div className="hero-actions">
-            <Link className="pill primary" to="/dashboard">Open dashboard <span aria-hidden="true">→</span></Link>
-            <Link className="pill" to="/demo/dashboard"><i className="play-glyph" aria-hidden="true" />Explore demo</Link>
+      <section id="intro" className="machine">
+        <div className="rack" aria-hidden="true"><img src="/network-switch.png" alt="" /></div>
+        <a href="#intro" className="hero-mark" aria-label="ThreatWeave home"><Mark /> ThreatWeave</a>
+        <div className="machine-grid">
+          <h1><span>Trace the evidence</span> behind <em>every alert.</em></h1>
+          <a className="trace-label" href="#features">Event 8241</a>
+          <Link className="trace-label alert-link" to="/demo/alerts">View alerts ↗</Link>
+          <button type="button" className="toggle-motion" hidden={prefersStill.matches} onClick={toggleMotion}
+            aria-label={paused ? 'Play background animation' : 'Pause background animation'}>
+            {paused ? '▷ Play' : 'Ⅱ Pause'}
+          </button>
+          <div className="machine-summary">
+            <p>Follow an alert back to its original logs, check source quality and choose what to investigate next.</p>
+            <Link className="system-action" to="/demo/dashboard"><span aria-hidden="true">→</span><strong>Explore demo</strong></Link>
           </div>
+          <a className="scroll-cue" href="#features">(Scroll down)</a>
         </div>
-        <a href="#features" className="discover">Explore features <i aria-hidden="true" /></a>
       </section>
-      <section className="feature-section" id="features">
-        <div className="feature-inner">
-          <p className="eyebrow">Interactive demo · Sample data</p>
-          <h2>Investigate an unusual login</h2>
-          <div className="feature-grid">
-            <div className="feature-list">{features.map((item, index) =>
-              <button key={item.name} aria-pressed={index === selected} onClick={() => setSelected(index)}>
-                {item.name} <span aria-hidden="true">→</span>
-              </button>)}</div>
-            <div className="case-preview" aria-live="polite">
-              <h3>{feature.name}</h3>
-              <p>{feature.detail}</p>
-              <dl>{feature.rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-            </div>
-          </div>
-          <section id="research">
-            <p className="eyebrow">Research</p>
-            <h2>Which evidence should you check first?</h2>
-            <p>ThreatWeave compares two ways to prioritize a search. One counts the alerts it could help. The other also weighs analyst feedback, source quality, urgency and review effort.</p>
-            <a className="pill" href="https://github.com/ACE713-eng/Threatweave/pull/11">Explore the method <span aria-hidden="true">↗</span></a>
-          </section>
+      <section className="signal-story" id="features">
+        <div className="story-heading">
+          <div className="story-label">Sample investigation</div>
+          <h2>Two records.<br /><span>One login.</span></h2>
         </div>
+        <div className="signal-flow" aria-label="Two collectors forward the same login to one alert">
+          <div>Login <small>Event 8241</small></div>
+          <div className="collectors"><span>Collector A <small>Log #301</small></span><span>Collector B <small>Log #302</small></span></div>
+          <div>Alert #42 <small>Unusual location</small></div>
+        </div>
+        <div className="inspector">
+          <div className="feature-list">{features.map((item, index) =>
+            <button key={item.name} aria-pressed={index === selected} onClick={() => setSelected(index)}>
+              {item.name}<span aria-hidden="true">↗</span>
+            </button>)}</div>
+          <div className="readout" aria-live="polite">
+            <p key={feature.name}>{feature.detail}</p>
+            <dl>{feature.rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          </div>
+        </div>
+      </section>
+      <section id="research" className="study">
+        <div className="story-label">Research</div>
+        <h2>Which evidence should you check first?</h2>
+        <p>Compare searches by how many alerts they cover, or factor in analyst feedback, source quality, urgency and review effort.</p>
+        <a className="system-action" href="https://github.com/ACE713-eng/Threatweave/pull/11"><span aria-hidden="true">↗</span><strong>Explore the method</strong></a>
       </section>
     </main>
+    <footer><Link to="/demo/dashboard">Explore demo ↗</Link><a href="#intro">Back to top ↑</a><div>ThreatWeave</div></footer>
+    <div className="curtain" aria-hidden="true"><span>Threat</span><Mark /><span>Weave</span></div>
   </div>
 }
