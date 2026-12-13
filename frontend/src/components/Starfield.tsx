@@ -8,7 +8,7 @@ export default function Starfield() {
   const sky = useRef<HTMLCanvasElement>(null)
   const stars = useRef<HTMLCanvasElement>(null)
   const { pathname } = useLocation()
-  const workspace = pathname === '/dashboard' || pathname === '/alerts'
+  const workspace = pathname.endsWith('/dashboard') || pathname.endsWith('/alerts')
   const [paused, setPaused] = useState(() => motionPreference.matches || localStorage.getItem('skyPaused') === 'yes')
   const elapsed = useRef(0)
 
