@@ -12,6 +12,8 @@ const pageSize = 50
 
 function ExampleEvidence({ alert }: { alert: AlertRow }) {
   const [excluded, setExcluded] = useState(false)
+  const [checked, setChecked] = useState(false)
+  const [rating, setRating] = useState<boolean>()
   return <section className="evidence" aria-label="Sample evidence">
     <h3>Sample evidence</h3>
     <details>
@@ -30,35 +32,54 @@ function ExampleEvidence({ alert }: { alert: AlertRow }) {
         onChange={event => setExcluded(event.target.checked)} />Simulate loss of the identity source</label>
       <p aria-live="polite">{excluded ? 'Only the network observation remains.' : 'Both identity and network observations are available.'}</p>
     </details>
+    <details>
+      <summary>Suggested checks and analyst feedback</summary>
+      <p>Check the endpoint records for the same device and time window.</p>
+      {!checked ? <button className="underline" onClick={() => setChecked(true)}>Run sample check</button> : <>
+        <p>The endpoint confirms activity from the same device within two minutes of this event.</p>
+        <div className="sample-rating">
+          <button className="underline" aria-pressed={rating === true} onClick={() => setRating(true)}>Useful</button>
+          <button className="underline" aria-pressed={rating === false} onClick={() => setRating(false)}>Unhelpful</button>
+        </div>
+        <p role="status">{rating === undefined ? 'Rate this check to update the sample.' :
+          `${rating ? 8 : 7} of 9 ratings marked this check useful. This example resets when you close the alert.`}</p>
+      </>}
+    </details>
   </section>
 }
 
 export default function Alerts({demo = false}: {demo?: boolean}) {
   const navigate = useNavigate()
-  const location = useLocation()
   const { logout, user } = useAuthStore()
-  const [alerts, setAlerts] = useState<AlertRow[]>([])
+  return <Layout demo={demo} username={user?.username} onLogout={() => { logout(); navigate('/') }}>
+    <AlertQueue demo={demo} />
+  </Layout>
+}
+
+export function AlertQueue({demo, embedded = false}: {demo: boolean; embedded?: boolean}) {
+  const location = useLocation()
+  const [alerts, setAlerts] = useState<AlertRow[]>(demo ? demoAlerts : [])
   const [expanded, setExpanded] = useState<number | null>(null)
   const [resolving, setResolving] = useState<number | null>(null)
   const [query, setQuery] = useState('')
   const [severity, setSeverity] = useState('all')
   const [status, setStatus] = useState('all')
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!demo)
   const [request, setRequest] = useState(0)
   const [more, setMore] = useState(false)
   const [offset, setOffset] = useState(0)
 
   useEffect(() => {
-    if (demo && new URLSearchParams(location.search).get('sample') === '42') {
+    if (demo && (embedded ? location.hash === '#sample-42' : new URLSearchParams(location.search).get('sample') === '42')) {
       setQuery('')
       setStatus('all')
       setSeverity('all')
       setExpanded(42)
-      const frame = requestAnimationFrame(() => document.querySelector('.investigation')?.scrollIntoView({block: 'center'}))
+      const frame = requestAnimationFrame(() => document.querySelector('.alert-summary[aria-expanded=true]')?.scrollIntoView({block: 'start'}))
       return () => cancelAnimationFrame(frame)
     }
-  }, [demo, location.key, location.search])
+  }, [demo, embedded, location.key, location.search, location.hash])
 
   useEffect(() => {
     if (demo) {
@@ -107,13 +128,13 @@ export default function Alerts({demo = false}: {demo?: boolean}) {
       .some(value => value.toLowerCase().includes(term))
   })
 
-  return <Layout demo={demo} username={user?.username} onLogout={() => { logout(); navigate('/') }}>
-    <div className="work-title">
+  return <>
+    {!embedded && <div className="work-title">
       <h1>Security alerts</h1>
       {!demo && <button className="pill compact" disabled={loading || resolving !== null}
         onClick={() => { setOffset(0); setRequest(request + 1); setExpanded(null) }}>Refresh</button>}
-    </div>
-    <section className="panel alert-queue">
+    </div>}
+    <section className="panel alert-queue" aria-label="Alert queue">
       <div className="filters" role="search" aria-label="Filter alerts">
         <input type="search" aria-label="Search loaded alerts" placeholder="Search by alert, IP or log ID"
           value={query} onChange={event => setQuery(event.target.value)} />
@@ -152,5 +173,5 @@ export default function Alerts({demo = false}: {demo?: boolean}) {
       </article>)}
       {more && <button className="pill compact" disabled={loading} onClick={() => setOffset(offset + pageSize)}>Load more</button>}
     </section>
-  </Layout>
+  </>
 }
