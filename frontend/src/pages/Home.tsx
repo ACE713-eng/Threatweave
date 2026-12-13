@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Brand from '../components/Brand'
 import Mark from '../components/Mark'
 import { useAuthStore } from '../store'
 import { SignInPanel } from './Login'
@@ -42,13 +43,22 @@ export default function Home() {
 
   useEffect(() => {
     const scene = root.current!
-    if (paused) return
-    const diagram = scene.querySelector<HTMLElement>('.signal-flow')!
+    const track = scene.querySelector<HTMLElement>('.trace-track')!
+    const diagram = track.querySelector<HTMLElement>('.signal-flow')!
+    if (paused) {
+      delete diagram.dataset.step
+      diagram.style.removeProperty('--progress')
+      return
+    }
     let frame = 0
     function update() {
       frame = 0
       const scroll = Math.min(1, window.scrollY / window.innerHeight)
-      const fraction = 1 - diagram.getBoundingClientRect().top / window.innerHeight
+      const start = window.innerHeight * .64
+      const pinnedDistance = track.offsetHeight - diagram.offsetHeight
+      const distance = start - 100 + pinnedDistance * .85
+      const fraction = (start - track.getBoundingClientRect().top) / Math.max(1, distance)
+      diagram.dataset.step = fraction < .33 ? '1' : fraction < .8 ? '2' : '3'
       scene.style.setProperty('--travel', String(scroll))
       diagram.style.setProperty('--progress', String(Math.min(1, Math.max(0, fraction))))
     }
@@ -56,9 +66,11 @@ export default function Home() {
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
+    window.addEventListener('resize', move)
     window.addEventListener('scroll', move, {passive: true})
     return () => {
       window.removeEventListener('scroll', move)
+      window.removeEventListener('resize', move)
       cancelAnimationFrame(frame)
     }
   }, [paused])
@@ -95,10 +107,27 @@ export default function Home() {
           <div className="story-label">Sample investigation · Select a feature to compare the records</div>
           <h2>Two records.<br /><span>One login.</span></h2>
         </div>
-        <div className="signal-flow" aria-label="Two collectors forward the same login to one alert">
-          <div>Login <small>Event 8241</small></div>
-          <div className="collectors"><span>Collector A <small>Log #301</small></span><span>Collector B <small>Log #302</small></span></div>
-          <div>Alert #42 <small>Unusual location</small></div>
+        <div className="trace-track">
+          <figure className="signal-flow">
+            <div className="trace-map">
+              <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                {[24, 76].map(y => <g key={y}>
+                  {['rail', 'route', 'pulse'].map(layer => <path key={layer} className={layer}
+                    pathLength="1"
+                    d={`M16 50 H26 C34 50 30 ${y} 39 ${y} H61 C70 ${y} 66 50 74 50 H84`} />)}
+                </g>)}
+              </svg>
+              <div className="trace-node origin">Login <small>Event 8241</small></div>
+              <div className="trace-node copy-a">Collector A <small>Log #301</small></div>
+              <div className="trace-node copy-b">Collector B <small>Log #302</small></div>
+              <Link className="trace-node destination" to="/#sample-42">Alert #42 ↗<small>Unusual location</small></Link>
+            </div>
+            <figcaption>
+              <span><b>01 / Source</b>The identity service records a single login as event 8241.</span>
+              <span><b>02 / Collection</b>Each collector forwards a copy with its own log number.</span>
+              <span><b>03 / Review</b>Both logs share a source and event ID. Count the login once.</span>
+            </figcaption>
+          </figure>
         </div>
         <div className="inspector">
           <div className="feature-list">{features.map((item, index) =>
@@ -138,7 +167,33 @@ export default function Home() {
         <SignInPanel embedded />
       </section>}
     </main>
-    <footer><Link to="/#demo">Explore demo ↑</Link><a href="#intro">Back to top ↑</a><div>ThreatWeave</div></footer>
+    <footer className="site-end">
+      <div className="end-grid">
+        <div>
+          <Brand />
+          <p>ThreatWeave helps you investigate security alerts. Find the original event, check the reliability of each source and decide what to review next.</p>
+          <Link className="end-cta" to="/#sample-42">Try a sample investigation →</Link>
+        </div>
+        <nav aria-label="Learn ThreatWeave">
+          <h3>How it works</h3>
+          <Link to="/docs#start">Your first investigation</Link>
+          <Link to="/docs#sources">Trace a log to its source</Link>
+          <Link to="/docs#checks">Choose your next check</Link>
+          <Link to="/#research">Research method</Link>
+        </nav>
+        <nav aria-label="External learning resources">
+          <h3>Further reading & tools</h3>
+          <a href="https://csrc.nist.gov/pubs/sp/800/92/final">NIST · Managing security logs ↗</a>
+          <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP · What to log ↗</a>
+          <a href="https://documentation.wazuh.com/current/getting-started/index.html">Wazuh · Monitor your endpoints ↗</a>
+        </nav>
+      </div>
+      <div className="end-links">
+        <a href="https://github.com/ACE713-eng/Threatweave">GitHub ↗</a>
+        <a href="https://github.com/ACE713-eng/Threatweave/issues">Report an issue ↗</a>
+        <a href="#intro">Back to top ↑</a>
+      </div>
+    </footer>
     <div className="curtain" aria-hidden="true"><span>Threat</span><Mark /><span>Weave</span></div>
   </div>
 }
