@@ -1,0 +1,25 @@
+.signin header { display: flex; align-items: center; justify-content: space-between; padding: 30px 5%; }
+.signin header > a:last-child, .signin form > a { color: var(--muted); font-size: 14px; }
+.signin a:hover { color: white; }
+.signin main { display: grid; padding: max(16px, calc(31svh - 90px)) 20px 80px; justify-items: center; }
+.signin form {
+  width: min(100%, 424px); padding: clamp(24px, 5vw, 38px); border-radius: 26px;
+  border: 1px solid #b7ddff38; background: linear-gradient(145deg, #0c1d30ec, #06101df5);
+  box-shadow: 0 24px 90px #0006; backdrop-filter: blur(14px);
+}
+.signin h1 { font-size: 36px; font-weight: 550; line-height: 1.1; letter-spacing: -.05em; }
+.signin form p { margin-top: 10px; font-size: 15px; color: var(--muted); }
+.signin form [role=alert] { color: #ffb0b7; }
+.signin label { display: block; font-size: 14px; font-weight: 500; margin: 23px 0 8px; }
+.signin input {
+  width: 100%; min-width: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px;
+  color: white; background: #020913be; font-size: 16px;
+}
+.password-field { position: relative; }
+.password-field input { padding-right: 74px; }
+.password-field button { position: absolute; right: 4px; inset-block: 0; padding: 0 12px; color: var(--ice); font-size: 14px; }
+.signin .primary { margin-top: 27px; width: 100%; }
+.signin form > a { display: block; margin: 22px auto 0; width: fit-content; }
+@media(max-height: 730px) {
+  .signin main { padding-top: 48px; }
+}

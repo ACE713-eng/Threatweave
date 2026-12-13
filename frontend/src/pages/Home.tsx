@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Brand from '../components/Brand'
 import { useAuthStore } from '../store'
@@ -26,6 +26,9 @@ export default function Home() {
   const signedIn = useAuthStore(state => state.isAuthenticated)
   const [selected, setSelected] = useState(0)
   const feature = features[selected]
+  useEffect(() => {
+    if (window.location.hash === '#features') document.getElementById('features')?.scrollIntoView()
+  }, [])
   return <div className="landing">
     <header className="public-nav">
       <Brand />

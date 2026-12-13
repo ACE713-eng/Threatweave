@@ -1,89 +1,59 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { isAxiosError } from 'axios'
+import Brand from '../components/Brand'
 import { useAuthStore } from '../store'
+import './login.css'
 
 export default function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
-  const login = useAuthStore((state) => state.login)
+  const login = useAuthStore(state => state.login)
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
+  async function handleLogin(event: React.FormEvent) {
+    event.preventDefault()
+    if (loading) return
     setError('')
     setLoading(true)
-
     try {
       await login(username, password)
-      navigate('/dashboard')
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Login failed. Please try again.')
+      navigate('/dashboard', { replace: true })
+    } catch (reason) {
+      setError(isAxiosError(reason) && reason.response?.status === 401
+        ? 'Check your username and password and try again.'
+        : 'Could not reach the sign-in service. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 flex items-center justify-center p-4">
-      <div className="bg-dark-800 rounded-lg shadow-2xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold text-white mb-2 text-center">
-          ThreatWeave
-        </h1>
-        <p className="text-gray-400 text-center mb-8">
-          Security Intelligence Platform
-        </p>
-
-        <form onSubmit={handleLogin} className="space-y-6">
-          <div>
-            <label className="label">
-              Username
-            </label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="input"
-              placeholder="Enter username"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="label">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input"
-              placeholder="Enter password"
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="bg-threat-critical bg-opacity-10 border border-threat-critical rounded-lg p-3">
-              <p className="text-threat-critical text-sm">{error}</p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-threat-critical hover:bg-red-700 text-white font-semibold py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <p className="text-gray-400 text-center text-sm mt-6">
-          Demo credentials:<br />
-          <span className="text-gray-300">admin / password123</span>
-        </p>
-      </div>
-    </div>
-  )
+  return <div className="signin">
+    <header><Brand /><Link to="/">← Back home</Link></header>
+    <main>
+      <form onSubmit={handleLogin}>
+        <h1>Sign in</h1>
+        <p>Access your ThreatWeave workspace.</p>
+        <label htmlFor="username">Username</label>
+        <input id="username" value={username} onChange={event => setUsername(event.target.value)}
+          autoComplete="username" autoCapitalize="none" placeholder="Enter username" required />
+        <label htmlFor="password">Password</label>
+        <div className="password-field">
+          <input id="password" type={visible ? 'text' : 'password'} value={password}
+            onChange={event => setPassword(event.target.value)} autoComplete="current-password"
+            placeholder="Enter password" required />
+          <button type="button" aria-label={visible ? 'Hide password' : 'Show password'}
+            onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'}</button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" className="pill primary" disabled={loading}>
+          {loading ? 'Signing in…' : 'Sign in'} <span aria-hidden="true">→</span>
+        </button>
+        <Link to="/#features">Explore the demo</Link>
+      </form>
+    </main>
+  </div>
 }
