@@ -12,7 +12,7 @@ function PageTransition() {
   useLayoutEffect(() => {
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
-  return pathname === '/' ? null : <Starfield />
+  return pathname === '/' || pathname === '/login' ? null : <Starfield />
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {

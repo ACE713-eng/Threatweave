@@ -31,9 +31,13 @@ export default function Login() {
     }
   }
 
-  return <div className="signin">
+  return <div className="signin industrial">
     <header><Brand /><Link to="/">← Back home</Link></header>
     <main>
+      <aside>
+        <span className="story-label">Alert investigation</span>
+        <a href="/#features">See how evidence is traced ↗</a>
+      </aside>
       <form onSubmit={handleLogin}>
         <h1>Sign in</h1>
         <p>Access your ThreatWeave workspace.</p>
@@ -49,8 +53,8 @@ export default function Login() {
             onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'}</button>
         </div>
         {error && <p role="alert">{error}</p>}
-        <button type="submit" className="pill primary" disabled={loading}>
-          {loading ? 'Signing in…' : 'Sign in'} <span aria-hidden="true">→</span>
+        <button type="submit" className="system-action" disabled={loading}>
+          <span aria-hidden="true">→</span><strong>{loading ? 'Signing in…' : 'Sign in'}</strong>
         </button>
         <Link to="/demo/dashboard">Explore the demo</Link>
       </form>
