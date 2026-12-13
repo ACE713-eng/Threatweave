@@ -1,58 +1,6 @@
-# ThreatWeave - Project Status & Commands Summary
+# ThreatWeave development commands
 
-## ✅ Project Completion Status
-
-### Backend ✅
-- [x] FastAPI application entrypoint
-- [x] Core configuration (config, security, logging, dependencies)
-- [x] Database session management (PostgreSQL with SQLAlchemy)
-- [x] Authentication service (JWT, password hashing)
-- [x] SQLAlchemy models (User, Log, Alert, Audit)
-- [x] Pydantic schemas for validation
-- [x] API routes (v1 with auth, logs, alerts, analytics)
-- [x] Business logic services (auth, log, alert, analytics, graph)
-- [x] ML module (Isolation Forest anomaly detection)
-- [x] Kafka streaming (producer/consumer)
-- [x] WebSocket manager for real-time alerts
-- [x] Neo4j graph service integration
-- [x] Requirements.txt with all dependencies
-
-### Frontend ✅
-- [x] Next.js 14 setup with TypeScript
-- [x] TailwindCSS dark theme configuration
-- [x] Authentication store (Zustand)
-- [x] API client service with axios
-- [x] Login page with form validation
-- [x] Dashboard layout with sidebar navigation
-- [x] Dashboard page with statistics and summaries
-- [x] Alerts page with severity indicators
-- [x] Alert and auth state management
-- [x] Environment configuration
-- [x] Global styles with responsive design
-
-### Infrastructure ✅
-- [x] Multi-stage Dockerfile for backend
-- [x] Docker Compose with all services:
-  - PostgreSQL database
-  - Redis cache
-  - Neo4j graph database
-  - Zookeeper + Kafka broker
-  - FastAPI backend
-  - Nginx reverse proxy
-- [x] GitHub Actions CI/CD pipeline:
-  - Backend tests (pytest)
-  - Frontend build (Next.js)
-  - Docker image building and pushing
-  - Staging deployment
-  - Production deployment
-
-### Documentation ✅
-- [x] Comprehensive deployment guide
-- [x] API documentation (OpenAPI/Swagger)
-- [x] Environment configuration examples
-- [x] Service descriptions in README
-
----
+Start with the [current walkthrough](README.md) or [search the app documentation](http://localhost:3000/docs). The examples below include optional infrastructure. Check your local configuration before using deployment commands.
 
 ## 🚀 Quick Start Commands
 
@@ -60,11 +8,11 @@
 
 ```bash
 # Clone repository
-git clone https://github.com/ACE713-eng/Sentinel-ai.git
-cd Sentinel-ai
+git clone https://github.com/ACE713-eng/Threatweave.git
+cd Threatweave
 
 # Start all services with Docker Compose
-docker compose up -d
+docker compose up -d api frontend
 
 # Check status
 docker compose ps
@@ -96,7 +44,7 @@ docker compose down
 docker compose down -v
 
 # Stop specific service
-docker compose stop backend
+docker compose stop api
 ```
 
 ---
@@ -110,14 +58,13 @@ docker compose stop backend
 cd backend
 pip install -r requirements.txt
 
-# Create .env file
-cp .env.example .env
+# Set DATABASE_URL to a reachable PostgreSQL database before starting the API.
 
 # Run development server (with hot reload)
 uvicorn app.main:app --reload --port 8000
 
 # Run tests
-pytest app/tests -v
+python -m pytest tests -v
 
 # Format code
 black app/
@@ -139,11 +86,11 @@ npm run dev
 # Build for production
 npm run build
 
-# Run production server
-npm start
+# Preview the production build locally
+npm run preview
 
-# Run tests
-npm test
+# Check TypeScript
+npm run type-check
 
 # Lint
 npm run lint
@@ -236,7 +183,7 @@ docker compose logs -f service_name
 ### Execute Command in Container
 
 ```bash
-docker compose exec backend python -m pytest
+docker compose exec api python -m pytest
 docker exec container_name bash
 ```
 
@@ -303,7 +250,7 @@ cypher-shell -a bolt://localhost:7687 -u neo4j -p password "RETURN 1"
 ### Push to GitHub
 
 ```bash
-cd /path/to/Sentinel-ai
+cd /path/to/Threatweave
 
 # Stage all changes
 git add .
@@ -394,7 +341,7 @@ git push origin main
 │   └── requirements.txt            # Dependencies
 │
 ├── frontend/
-│   ├── app/                        # Next.js pages
+│   ├── src/pages/                  # React pages
 │   ├── components/                 # React components
 │   ├── services/                   # API client
 │   ├── store/                      # State management
@@ -448,8 +395,7 @@ LOG_LEVEL=INFO
 ### Frontend (.env.local)
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
-NEXT_PUBLIC_WS_URL=ws://localhost:8000/ws
+VITE_API_URL=http://localhost:8000/api/v1
 ```
 
 ---
@@ -475,10 +421,10 @@ kill -9 PID
 docker compose build --no-cache
 
 # Restart specific service
-docker compose restart backend
+docker compose restart api
 
 # View detailed logs
-docker compose logs --tail=100 backend
+docker compose logs --tail=100 api
 ```
 
 ### Database Connection Issues
@@ -497,7 +443,7 @@ docker compose exec postgres createdb -U threatweave threatweave
 ## 📚 Useful Resources
 
 - **FastAPI Docs**: https://fastapi.tiangolo.com/
-- **Next.js Docs**: https://nextjs.org/docs
+- **Vite** — https://vite.dev/guide/
 - **Docker Compose**: https://docs.docker.com/compose/
 - **SQLAlchemy**: https://docs.sqlalchemy.org/
 - **Kafka**: https://kafka.apache.org/documentation/

@@ -67,6 +67,7 @@ function Menu() {
       <Link to="/#demo">Explore demo</Link>
       <Link to="/#alerts">Security alerts</Link>
       <Link to="/#research">Research</Link>
+      <Link to="/docs">Documentation</Link>
       <a href="https://github.com/ACE713-eng/Threatweave">GitHub ↗</a>
     </nav>
   </header>

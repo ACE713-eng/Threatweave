@@ -1,8 +1,10 @@
 # ThreatWeave - Deployment Guide
 
+Start with the [current walkthrough](README.md) or [search the app documentation](http://localhost:3000/docs). The infrastructure examples below include proposed deployment options. Check the files in your checkout before using a Dockerfile, cloud workflow or external service.
+
 ## Overview
 
-ThreatWeave is a complete AI-powered security log intelligence platform with backend (FastAPI), frontend (Next.js), databases (PostgreSQL, Neo4j), messaging (Kafka), and caching (Redis).
+ThreatWeave is a complete AI-powered security log intelligence platform with backend (FastAPI), frontend (React and Vite), databases (PostgreSQL, Neo4j), messaging (Kafka), and caching (Redis).
 
 ---
 
@@ -18,19 +20,19 @@ ThreatWeave is a complete AI-powered security log intelligence platform with bac
 ### 1. Clone and Setup
 
 ```bash
-git clone https://github.com/ACE713-eng/Sentinel-ai.git
-cd Sentinel-ai
+git clone https://github.com/ACE713-eng/Threatweave.git
+cd Threatweave
 ```
 
 ### 2. Start Full Stack with Docker Compose
 
 ```bash
-docker compose up -d
+docker compose up -d api frontend
 ```
 
-This starts:
+The API and frontend use the following services. Nginx is optional and must be configured separately.
 - **Backend**: http://localhost:8000 (FastAPI)
-- **Frontend**: http://localhost:3000 (Next.js)
+- **Frontend**: http://localhost:3000 (React and Vite)
 - **PostgreSQL**: localhost:5432
 - **Redis**: localhost:6379
 - **Neo4j**: http://localhost:7474 (browser), bolt://localhost:7687
@@ -42,7 +44,7 @@ This starts:
 - Dashboard: http://localhost:3000
 - API Docs: http://localhost:8000/docs
 - Neo4j Browser: http://localhost:7474
-- Default Credentials: `admin` / `password123`
+- Create a development account with `POST /api/v1/auth/register` in the API reference.
 
 ### 4. Check Service Status
 
@@ -151,8 +153,8 @@ Open http://localhost:3000
 # Build
 npm run build
 
-# Start production server
-npm start
+# Preview the production build locally
+npm run preview
 ```
 
 ### Docker Build
@@ -170,8 +172,7 @@ docker run -d -p 3000:3000 threatweave-frontend:latest
 Create `.env.local` in frontend:
 
 ```bash
-NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
-NEXT_PUBLIC_WS_URL=ws://localhost:8000/ws
+VITE_API_URL=http://localhost:8000/api/v1
 ```
 
 ---
@@ -231,7 +232,7 @@ kafka-topics --list --bootstrap-server kafka:9092
 The `.github/workflows/ci-cd.yml` file handles:
 
 1. **Backend Tests**: Runs pytest on every push
-2. **Frontend Build**: Builds Next.js on every push
+2. **Frontend Build**: Builds the React app with Vite on every push
 3. **Docker Build**: Builds and pushes images (main/develop)
 4. **Deployment**: Deploys to staging (develop) and production (main)
 
@@ -272,8 +273,8 @@ sudo yum install docker -y
 sudo systemctl start docker
 
 # Clone and run
-git clone https://github.com/ACE713-eng/Sentinel-ai.git
-cd Sentinel-ai
+git clone https://github.com/ACE713-eng/Threatweave.git
+cd Threatweave
 docker compose up -d
 ```
 
@@ -337,7 +338,7 @@ curl http://localhost:8000/health
 
 ```bash
 # Backend logs
-docker compose logs -f backend
+docker compose logs -f api
 
 # Frontend logs
 docker compose logs -f frontend
@@ -373,13 +374,13 @@ Configure Prometheus to scrape `/metrics` endpoint (to be implemented)
 
 ```bash
 # Check logs
-docker compose logs backend
+docker compose logs api
 
 # Check database connection
 docker compose exec postgres psql -U threatweave -d threatweave -c "SELECT 1"
 
 # Restart
-docker compose restart backend
+docker compose restart api
 ```
 
 ### Frontend Build Issues
@@ -459,8 +460,8 @@ docker cp threatweave-neo4j:/tmp/neo4j-backup ./
 ## Support & Documentation
 
 - **API Documentation**: http://localhost:8000/docs
-- **GitHub**: https://github.com/ACE713-eng/Sentinel-ai
-- **Issues**: https://github.com/ACE713-eng/Sentinel-ai/issues
+- **GitHub**: https://github.com/ACE713-eng/Threatweave
+- **Issues**: https://github.com/ACE713-eng/Threatweave/issues
 
 ---
 
