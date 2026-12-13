@@ -2,16 +2,21 @@
 .signin header { display: flex; align-items: center; justify-content: space-between; padding: 26px 4%; border-bottom: 1px solid #ffffff26; }
 .signin header > a:last-child, .signin form > a { color: #c2cec9; font-size: 14px; }
 .signin a:hover { color: var(--mint); }
-.signin main { display: grid; flex: 1; grid-template-columns: 1.1fr 1fr; align-items: center; }
+.signin main { display: flex; flex: 1; }
+.signin-panel { display: grid; flex: 1; grid-template-columns: 1.1fr 1fr; align-items: center; }
 .signin aside {
   display: flex; flex-direction: column; justify-content: space-between; align-self: stretch;
   padding: 6vw 4vw 4vw; border-right: 1px solid #ffffff26;
-  background: linear-gradient(black 8%, transparent 43% 58%, black 92%), var(--rack-photo) center / cover no-repeat black;
+  position: relative; isolation: isolate; background: #060d0b;
+}
+.signin aside img, .signin aside::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; object-fit: cover; }
+.signin aside::after {
+  content: ""; background: linear-gradient(175deg, #000d, #00211d22 47%, #05181133 61%, #000e);
 }
 .signin aside .story-label { color: var(--mint); }
 .signin aside a { font-size: 20px; letter-spacing: -.035em; width: fit-content; }
 .signin form { width: min(85%, 395px); margin: 54px auto; }
-.signin h1 { font-size: clamp(48px, 5vw, 84px); font-weight: 450; line-height: 1.05; letter-spacing: -.062em; }
+.signin .signin-title { font-size: clamp(48px, 5vw, 84px); font-weight: 450; line-height: 1.05; letter-spacing: -.062em; }
 .signin form p { margin-top: 12px; font-size: 16px; color: #afbab6; }
 .signin form [role=alert] { color: #ffb0b7; }
 .signin label { display: block; font-size: 14px; font-weight: 500; margin: 26px 0 8px; }
@@ -31,8 +36,9 @@
 @media(max-width: 760px) {
   .signin header { padding: 20px 5%; }
   .signin .brand { font-size: 18px; }
-  .signin main { display: flex; flex-direction: column-reverse; justify-content: space-between; }
+  .signin-panel { display: flex; flex-direction: column-reverse; justify-content: space-between; }
   .signin form { margin-block: 42px 32px; }
-  .signin aside { min-height: 170px; flex: 1; border: none; background-image: linear-gradient(#030404, transparent 44%), var(--rack-photo); background-size: cover; }
-  .signin aside > * { display: none; }
+  .signin aside { min-height: 190px; flex: 1; border: none; }
+  .signin aside::after { background: linear-gradient(#030404, transparent 45%, #0004); }
+  .signin aside > :not(img) { display: none; }
 }
