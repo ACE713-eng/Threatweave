@@ -11,6 +11,19 @@
   --ice: #aedfff;
   --panel: #09121eee;
 }
+.brand { display: inline-flex; gap: 11px; align-items: center; font-weight: 600; font-size: 21px; letter-spacing: -.05em; width: fit-content; }
+.weave { height: 31px; width: 32px; display: flex; justify-content: center; align-items: center; transform: skew(-21deg); gap: 2px; }
+.weave i { width: 6px; height: 22px; border-radius: 3px; background: linear-gradient(#eafaff, #59acff); }
+.weave i:nth-child(2) { height: 31px; }
+.weave i:first-child { transform: translateY(-4px); }
+.weave i:last-child { transform: translateY(4px); }
+.pill { display: inline-flex; justify-content: center; align-items: center; gap: 12px; white-space: nowrap; padding: 0 25px; height: 52px; border: 1px solid #c1deff4a; border-radius: 99px; background: #10202fa6; color: #f1f7ff; font-size: 15px; font-weight: 540; transition: background .2s, transform .2s, box-shadow .2s; }
+.pill span { font-size: 1.25em; line-height: 1; }
+.pill:hover { transform: translateY(-2px); background: #20364d; }
+.pill:active { transform: translateY(0); }
+.pill.primary { background: linear-gradient(#ddf4ff,#93ccff); color: #041527; border-color: #d5efff; box-shadow: 0 0 35px #369aff28; }
+.pill.primary:hover { box-shadow: 0 0 35px #369aff60; background: #cef0ff; }
+.pill.compact { height: 40px; padding: 0 19px; font-size: 14px; }
 body { background: #02060d; font-family: Geist, sans-serif; }
 #root { isolation: isolate; }
 .sky {
