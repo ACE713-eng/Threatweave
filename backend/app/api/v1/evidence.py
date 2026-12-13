@@ -7,6 +7,7 @@ from app.services.evidence import alert_evidence
 
 from app.services.evidence_checks import recommend, run_check
 from app.services.source_dependence import source_dependence
+from app.services.reliability import alert_reliability
 
 router = APIRouter()
 
@@ -14,6 +15,11 @@ router = APIRouter()
 @router.get("/{alert_id}/evidence")
 def get_evidence(alert_id: int, user_id=Depends(get_current_user), db: Session = Depends(get_db)):
     return alert_evidence(db, alert_id, user_id)
+
+
+@router.get("/{alert_id}/reliability")
+def get_reliability(alert_id: int, user_id=Depends(get_current_user), db: Session = Depends(get_db)):
+    return alert_reliability(db, alert_id, user_id)
 
 
 @router.get("/{alert_id}/source-dependence")
