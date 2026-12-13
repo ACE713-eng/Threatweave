@@ -16,14 +16,22 @@ interface Overview {
   recent: {id: number; title: string; severity: string; is_resolved: boolean}[]
 }
 
-async function overview(demo: boolean): Promise<Overview> {
-  if (demo) return {
+function sampleOverview(): Overview {
+  return {
     logs: {total_logs: 12840, success_rate: 97.6, unique_sources: 162},
     sources: [1852, 1430, 985, 742, 395].map((count, i) => ({ip: `192.0.2.${12 + i}`, count})),
     counts: levels.map(level => demoAlerts.filter(alert => alert.severity === level).length),
     resolved: demoAlerts.filter(alert => alert.is_resolved).length,
     recent: demoAlerts.slice(0, 5),
   }
+}
+
+export function DemoOverview() {
+  return <Summary data={sampleOverview()} demo showRecent={false} />
+}
+
+async function overview(demo: boolean): Promise<Overview> {
+  if (demo) return sampleOverview()
   const [summary, stats, alerts] = await Promise.all([
     analyticsAPI.getDashboardSummary(), alertsAPI.getAlertStats(), alertsAPI.getAlerts(0, 5),
   ])
@@ -34,7 +42,7 @@ async function overview(demo: boolean): Promise<Overview> {
   }
 }
 
-function Summary({ data, demo }: { data: Overview; demo: boolean }) {
+function Summary({ data, demo, showRecent = true }: { data: Overview; demo: boolean; showRecent?: boolean }) {
   const total = data.counts.reduce((sum, count) => sum + count, 0)
   const stats = [
     ['Total logs', data.logs.total_logs.toLocaleString()],
@@ -74,14 +82,14 @@ function Summary({ data, demo }: { data: Overview; demo: boolean }) {
         {!data.sources.length && <p>No source activity recorded yet.</p>}
       </section>
     </div>
-    <section className="panel recent" id="recent">
+    {showRecent && <section className="panel recent" id="recent">
       <div className="work-title"><h2>Recent alerts</h2><Link to={demo ? '/demo/alerts' : '/alerts'}>View all →</Link></div>
       {data.recent.map(alert => <div key={alert.id}>
         <span className={'severity ' + alert.severity}>{alert.severity}</span>
         <strong>{alert.title}</strong><span>{alert.is_resolved ? 'Resolved' : 'Open'}</span>
       </div>)}
       {!data.recent.length && <p>No alerts recorded yet.</p>}
-    </section>
+    </section>}
   </>
 }
 

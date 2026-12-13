@@ -8,7 +8,7 @@
 .console-menu button { gap: 14px; padding: 0 15px; height: 42px; }
 .console-menu button i { width: 36px; height: 7px; border-block: 2px dotted; transform: skew(30deg); }
 .console-menu button:hover, .console-menu a:not(.system-action):hover, .machine a:hover, .machine button:hover { color: var(--mint); }
-.console-menu nav { padding: 22px 14px 12px; }
+.console-menu nav { padding: 22px 14px 12px; max-height: calc(100dvh - 108px); overflow-y: auto; }
 .console-menu nav a { display: block; border-top: 1px solid #ffffff35; font-size: clamp(22px,2vw,38px); padding: 6px 0; letter-spacing: -.04em; }
 .machine {
   position: relative; height: 100svh; min-height: 700px; overflow: hidden;
@@ -57,12 +57,30 @@
 .still .curtain { display: none; }
 .still * { animation-play-state: paused !important; }
 @media(prefers-reduced-motion: reduce) { .curtain { display: none; } }
+.sample-jump { display: inline-block; padding: 14px 0; color: #07674d; font-weight: 550; }
+.workspace.home-demo { min-height: auto; padding-block: clamp(92px, 8vw, 140px); }
+.home-demo .story-label { color: var(--mint); margin-bottom: 0; }
+.home-demo .work-content { padding-top: 18px; }
+.demo-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.demo-heading h2 { font-size: clamp(34px, 4.8vw, 72px); letter-spacing: -.06em; line-height: 1.08; font-weight: 440; }
+.demo-heading a { color: var(--mint); padding-block: 12px; font-size: 15px; }
+.demo-help { color: var(--muted); max-width: 68ch; }
+.demo-heading a:hover, .sample-jump:hover { text-decoration: underline; }
+#alerts { margin-top: clamp(36px, 5vw, 78px); scroll-margin-top: 98px; }
+.signin.home-signin { min-height: auto; border-top: 1px solid #ffffff26; }
+.home-signin .signin-panel { min-height: min(810px, 93svh); }
+.home-signin form { margin-block: 100px 76px; }
+@media(max-width: 760px) {
+  .home-signin form { margin-block: 92px 36px; }
+  .home-demo .demo-heading { gap: 0; flex-direction: column; }
+  .home-demo .demo-heading a { padding-block: 8px; }
+}
 .signal-story, .study { padding: clamp(70px,9vw,165px) 6%; }
 .signal-story { background: #f1f4f2; color: #071411; }
 .signal-story :focus-visible { outline-color: #016149; }
 .story-label { display: flex; align-items: center; gap: 11px; margin-bottom: 22px; }
 .story-label::before { content: ''; width: 9px; height: 9px; background: currentColor; }
-.landing h2 { font-weight: 450; font-size: clamp(46px,8vw,160px); line-height: .97; letter-spacing: -.066em; }
+.story-heading h2, .study h2 { font-weight: 450; font-size: clamp(46px,8vw,160px); line-height: .97; letter-spacing: -.066em; }
 .story-heading h2 span { margin-left: 22vw; color: #107256; }
 .signal-flow {
   position: relative; display: flex; justify-content: space-between; align-items: center; padding: 6vw 5%; margin: 5vw 0;

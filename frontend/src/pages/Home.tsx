@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Mark from '../components/Mark'
 import { useAuthStore } from '../store'
+import { SignInPanel } from './Login'
+import { DemoOverview } from './Dashboard'
+import { AlertQueue } from './Alerts'
 import './home.css'
 
 const features = [
@@ -54,21 +57,23 @@ function Menu() {
       <button ref={toggle} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="navigation">
         <i aria-hidden="true" />{open ? 'Close' : 'Menu'}
       </button>
-      <Link className="system-action" to={signedIn ? '/dashboard' : '/login'}>
+      <Link className="system-action" onClick={() => setOpen(false)} to={signedIn ? '/dashboard' : '/#signin'}>
         <span aria-hidden="true">→</span><strong>{signedIn ? 'Dashboard' : 'Sign in'}</strong>
       </Link>
     </div>
     <nav hidden={!open} id="navigation" aria-label="Main" onClick={() => setOpen(false)}>
-      <a href="#intro">Introduction</a>
-      <a href="#features">Features</a>
-      <a href="#research">Research</a>
-      <Link to="/demo/dashboard">Explore demo</Link>
+      <Link to="/#intro">Introduction</Link>
+      <Link to="/#features">Features</Link>
+      <Link to="/#demo">Explore demo</Link>
+      <Link to="/#alerts">Security alerts</Link>
+      <Link to="/#research">Research</Link>
       <a href="https://github.com/ACE713-eng/Threatweave">GitHub ↗</a>
     </nav>
   </header>
 }
 
 export default function Home() {
+  const signedIn = useAuthStore(state => state.isAuthenticated)
   const [selected, setSelected] = useState(0)
   const [paused, setPaused] = useState(() => prefersStill.matches || localStorage.getItem('skyPaused') === 'yes')
   const root = useRef<HTMLDivElement>(null)
@@ -119,15 +124,15 @@ export default function Home() {
         <a href="#intro" className="hero-mark" aria-label="ThreatWeave home"><Mark /> ThreatWeave</a>
         <div className="machine-grid">
           <h1><span>Trace the evidence</span> behind <em>every alert.</em></h1>
-          <a className="trace-label" href="#features">Event 8241</a>
-          <Link className="trace-label alert-link" to="/demo/alerts">View alerts ↗</Link>
+          <Link className="trace-label" to="/#sample-42">Event 8241</Link>
+          <Link className="trace-label alert-link" to="/#alerts">View alerts ↓</Link>
           <button type="button" className="toggle-motion" hidden={prefersStill.matches} onClick={toggleMotion}
             aria-label={paused ? 'Play background animation' : 'Pause background animation'}>
             {paused ? '▷ Play' : 'Ⅱ Pause'}
           </button>
           <div className="machine-summary">
             <p>Follow an alert back to its original logs, check source quality and choose what to investigate next.</p>
-            <Link className="system-action" to="/demo/dashboard"><span aria-hidden="true">→</span><strong>Explore demo</strong></Link>
+            <Link className="system-action" to="/#demo"><span aria-hidden="true">→</span><strong>Explore demo</strong></Link>
           </div>
           <a className="scroll-cue" href="#features">(Scroll down)</a>
         </div>
@@ -150,7 +155,24 @@ export default function Home() {
           <div className="readout" aria-live="polite">
             <p key={feature.name}>{feature.detail}</p>
             <dl>{feature.rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            <Link className="sample-jump" to="/#sample-42">Investigate sample alert #42 ↓</Link>
           </div>
+        </div>
+      </section>
+      <section id="demo" className="workspace home-demo" aria-label="Interactive demo">
+        <div className="story-label">Interactive demo · Sample data</div>
+        <div className="work-content">
+          <div className="demo-heading">
+            <h2>Security overview</h2>
+            <Link to="/#alerts">Inspect alerts ↓</Link>
+          </div>
+          <DemoOverview />
+          <div className="demo-heading" id="alerts">
+            <h2>Security alerts</h2>
+            <Link to="/#demo">Overview ↑</Link>
+          </div>
+          <p className="demo-help">Filter the examples, then select View evidence. Expand Suggested checks to try a search and rate the result.</p>
+          <AlertQueue demo embedded />
         </div>
       </section>
       <section id="research" className="study">
@@ -159,8 +181,11 @@ export default function Home() {
         <p>Compare searches by how many alerts they cover, or factor in analyst feedback, source quality, urgency and review effort.</p>
         <a className="system-action" href="https://github.com/ACE713-eng/Threatweave/pull/11"><span aria-hidden="true">↗</span><strong>Explore the method</strong></a>
       </section>
+      {!signedIn && <section className="signin home-signin" id="signin" aria-label="Sign in">
+        <SignInPanel embedded />
+      </section>}
     </main>
-    <footer><Link to="/demo/dashboard">Explore demo ↗</Link><a href="#intro">Back to top ↑</a><div>ThreatWeave</div></footer>
+    <footer><Link to="/#demo">Explore demo ↑</Link><a href="#intro">Back to top ↑</a><div>ThreatWeave</div></footer>
     <div className="curtain" aria-hidden="true"><span>Threat</span><Mark /><span>Weave</span></div>
   </div>
 }

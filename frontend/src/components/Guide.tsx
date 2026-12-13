@@ -31,15 +31,17 @@ function localMatch(value: string): Topic | undefined {
   if (/begin|start|tour|first|demo|help|hello|how to use|what is|^hi\b/.test(text)) return 'start'
 }
 
-function guidance(topic: Topic, live: boolean) {
+function guidance(topic: Topic, live: boolean, home: boolean) {
   const base = live ? '' : '/demo'
-  const evidence = live ? '/alerts' : '/demo/alerts?sample=42'
+  const evidence = live ? '/alerts' : home ? '/#sample-42' : '/demo/alerts?sample=42'
+  const overview = home && !live ? '/#demo' : base + '/dashboard'
+  const alerts = home && !live ? '/#alerts' : base + '/alerts'
   const examples: Record<Topic, [string, string, string]> = {
     start: live
       ? ['Start with Open alerts on the overview. Then open Alerts and select View evidence on a row.', 'Open overview', '/dashboard']
-      : ['Start with the sample overview. Check Open alerts, then follow Unusual login location to its original records. No account needed.', 'Try the demo', '/demo/dashboard'],
-    overview: ['The overview shows log volume, open alerts, severity and the busiest source IPs. Scroll down for recent alerts.', 'See overview', base + '/dashboard'],
-    alerts: ['Open Alerts and filter by severity or status. Search the loaded rows by title, IP or log ID. Select View evidence for details.', 'Find alerts', base + '/alerts'],
+      : ['Start with the sample overview. Check Open alerts, then follow Unusual login location to its original records. No account needed.', 'Try the demo', overview],
+    overview: ['The overview shows log volume, open alerts, severity and the busiest source IPs. Scroll down for recent alerts.', 'See overview', overview],
+    alerts: ['Open Alerts and filter by severity or status. Search the loaded rows by title, IP or log ID. Select View evidence for details.', 'Find alerts', alerts],
     evidence: live
       ? ['Choose View evidence, then expand a log under its original event to see the collector, time and related findings.', 'Inspect alerts', evidence]
       : ['In sample alert #42, expand Identity. Logs #301 and #302 are two copies of event 8241, so they describe one login.', 'Inspect sample #42', evidence],
@@ -47,7 +49,7 @@ function guidance(topic: Topic, live: boolean) {
     dependence: [live ? 'Choose View evidence, then Preview source dependence. Compare the queue with and without a feed.' : 'Expand Source dependence and check the box to see what remains if the identity feed goes offline.', 'Compare sources', evidence],
     checks: [live ? 'Under View evidence, choose Find fresh evidence checks. Run a suggested search and rate its usefulness.' : 'The research section explains how suggested checks are ranked. Sign in to run a check and rate it in your workspace.', live ? 'Find checks' : 'Explore the method', live ? evidence : '/#research'],
     research: ['See how one login produces two records. Try the five evidence views, then follow Explore the method to GitHub.', 'See the example', '/#features'],
-    login: live ? ['You are signed in. Open your overview to see your workspace.', 'Open workspace', '/dashboard'] : ['Use your workspace credentials on the sign-in page. For sample data, choose Explore the demo instead.', 'Go to sign in', '/login'],
+    login: live ? ['You are signed in. Open your overview to see your workspace.', 'Open workspace', '/dashboard'] : ['Use your workspace credentials on the sign-in page. For sample data, choose Explore the demo instead.', 'Go to sign in', home ? '/#signin' : '/login'],
   }
   return examples[topic]
 }
@@ -66,10 +68,10 @@ export default function Guide() {
   const [busy, setBusy] = useState(false)
   const pending = useRef<AbortController>()
   const body = useRef<HTMLDivElement>(null)
-  const result = answer && guidance(answer, live)
-  const choices: Topic[] = location.pathname.endsWith('/alerts')
+  const result = answer && guidance(answer, live, location.pathname === '/')
+  const choices: Topic[] = (location.pathname.endsWith('/alerts') || ['#alerts', '#sample-42'].includes(location.hash))
     ? ['evidence', 'quality', 'dependence', 'checks']
-    : location.pathname.endsWith('/dashboard') ? ['alerts', 'overview', 'evidence'] : ['start', 'alerts', 'research']
+    : (location.pathname.endsWith('/dashboard') || location.hash === '#demo') ? ['alerts', 'overview', 'evidence'] : ['start', 'alerts', 'research']
 
   useEffect(() => {
     if (!open) return

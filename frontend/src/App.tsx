@@ -8,11 +8,12 @@ import Dashboard from './pages/Dashboard'
 import Alerts from './pages/Alerts'
 
 function PageTransition() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
   useLayoutEffect(() => {
     const target = document.getElementById(hash.slice(1))
-    window.scrollTo({ top: target?.offsetTop ?? 0, behavior: 'instant' })
-  }, [pathname, hash])
+    if (target) target.scrollIntoView({ behavior: 'auto' })
+    else if (hash !== '#sample-42') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, hash, key])
   return <Guide key={pathname} />
 }
 
