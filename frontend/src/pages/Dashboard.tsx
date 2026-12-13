@@ -6,7 +6,7 @@ import { useAuthStore } from '../store'
 import { demoAlerts } from './demo'
 
 const levels = ['critical', 'high', 'medium', 'low'] as const
-const colors = ['#ff8393', '#ffb271', '#aa98ff', '#64caff']
+const colors = ['#ff837e', '#ffc06d', '#a2baff', '#57e4b8']
 
 interface Overview {
   logs: {total_logs: number; success_rate: number; unique_sources: number}
@@ -56,7 +56,7 @@ function Summary({ data, demo }: { data: Overview; demo: boolean }) {
       <section className="panel">
         <h2>Alert severity</h2>
         <div className="severity-breakdown">
-          <div className="donut" style={{background: total ? `conic-gradient(${stops.join(',')})` : '#1c2b3a'}}>
+          <div className="donut" style={{background: total ? `conic-gradient(${stops.join(',')})` : '#2a3631'}}>
             <div><strong>{total.toLocaleString()}</strong>All alerts</div>
           </div>
           <ul>{levels.map((level, i) => <li key={level}>

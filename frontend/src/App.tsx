@@ -13,7 +13,7 @@ function PageTransition() {
     const target = document.getElementById(window.location.hash.slice(1))
     window.scrollTo({ top: target?.offsetTop ?? 0, behavior: 'instant' })
   }, [pathname])
-  return pathname === '/' || pathname === '/login' ? null : <Starfield />
+  return pathname.endsWith('/alerts') ? <Starfield /> : null
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {

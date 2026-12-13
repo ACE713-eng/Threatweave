@@ -10,7 +10,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children, onLogout, username, demo }: LayoutProps) {
-  return <div className="workspace">
+  return <div className="industrial workspace">
     <header className="work-header">
       <Brand />
       <nav aria-label="Workspace">
