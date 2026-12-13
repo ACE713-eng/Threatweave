@@ -75,7 +75,7 @@ function Summary({ data, demo }: { data: Overview; demo: boolean }) {
       </section>
     </div>
     <section className="panel recent" id="recent">
-      <div className="work-title"><h2>Recent alerts</h2>{!demo && <Link to="/alerts">View all →</Link>}</div>
+      <div className="work-title"><h2>Recent alerts</h2><Link to={demo ? '/demo/alerts' : '/alerts'}>View all →</Link></div>
       {data.recent.map(alert => <div key={alert.id}>
         <span className={'severity ' + alert.severity}>{alert.severity}</span>
         <strong>{alert.title}</strong><span>{alert.is_resolved ? 'Resolved' : 'Open'}</span>
