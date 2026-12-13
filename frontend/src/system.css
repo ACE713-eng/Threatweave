@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Geist;
+  font-weight: 100 900;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+  font-display: swap;
+}
+body { background: #050706; color-scheme: dark; font-family: Geist, sans-serif; }
+.brand { display: inline-flex; gap: 11px; align-items: center; font-weight: 600; font-size: 21px; letter-spacing: -.05em; width: fit-content; }
+.industrial .brand .signal-mark { font-size: 30px; color: var(--mint); margin-bottom: .28em; }
+.pill { display: inline-flex; justify-content: center; align-items: center; height: 42px; white-space: nowrap; transition: background .2s, color .2s; }
+:where(button, a, input, select, summary):focus-visible { outline: 2px solid #59facb; outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: wait; }
+.industrial {
+  --mint: #59facb;
+  --rack-photo: url('/network-rack.webp');
+  --edge: clamp(14px, 1.35vw, 36px);
+  --mono: 'SFMono-Regular', Consolas, monospace;
+  color: white;
+  background: #030404;
+}
+.signal-mark { display: inline-flex; gap: .06em; transform: skewX(-20deg); padding-inline: .17em; }
+.signal-mark i { width: .23em; height: .77em; background: currentColor; border-radius: .3em 0; }
+.signal-mark i:nth-child(2) { transform: translateY(.14em); }
+.signal-mark i:last-child { transform: translateY(.28em); }
+.system-action, .console-menu button, .toggle-motion, .scroll-cue, .story-label {
+  font: 500 12px/1.2 var(--mono);
+  text-transform: uppercase;
+}
+.system-action { display: inline-flex; gap: 2px; color: #00150f; }
+.system-action > * { display: grid; place-items: center; background: var(--mint); border-radius: 5px; height: 42px; transition: .25s; }
+.system-action strong { font-weight: inherit; padding: 0 20px; }
+.system-action span { width: 42px; font: 22px Geist, sans-serif; }
+.system-action:hover > * { background: white; }
+.system-action:hover span { transform: rotate(-40deg); }
+@keyframes read-in { from { opacity: 0; transform: translateY(8px); } }
+@media(prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+}
