@@ -49,7 +49,7 @@ export default function SiteHeader() {
         <Link to="/#demo" className={hash === '#demo' ? 'active' : ''}>Demo</Link>
         <Link to="/#alerts" className={hash === '#alerts' ? 'active' : ''}>Sample alerts</Link>
         <Link to="/#research" className={hash === '#research' ? 'active' : ''}>Research</Link>
-        {!workspace && pathname !== '/login' && <Link className="site-access" to={signedIn ? '/dashboard' : '/#signin'}>
+        {!workspace && pathname !== '/login' && <Link className="site-access" to={signedIn ? '/dashboard' : '/login'}>
           {signedIn ? 'Dashboard' : 'Sign in'}
         </Link>}
       </div>
