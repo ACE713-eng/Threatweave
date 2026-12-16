@@ -23,7 +23,7 @@ export function SignInPanel({ embedded = false }: { embedded?: boolean }) {
 
   async function handleLogin(event: React.FormEvent) {
     event.preventDefault()
-    if (loading) return
+    if (demoOnly || loading) return
     setError('')
     setLoading(true)
     try {
@@ -47,8 +47,16 @@ export function SignInPanel({ embedded = false }: { embedded?: boolean }) {
       <Link to="/#features">See how evidence is traced ↗</Link>
     </aside>
     <form onSubmit={handleLogin}>
-      <Heading className="signin-title">{demoOnly ? 'Public demo' : 'Sign in'}</Heading>
-      {demoOnly ? <p>Explore sample alerts without an account. Workspace sign-in is unavailable on this deployment.</p> : <>
+      <Heading className="signin-title">{demoOnly ? 'Workspace sign in' : 'Sign in'}</Heading>
+      {demoOnly ? <>
+        <p>This public demo has no account server. If you run ThreatWeave on this computer, open your local workspace to sign in.</p>
+        <div>
+          <a className="system-action" href="http://localhost:3000/login">
+            <span aria-hidden="true">?</span><strong>Open local sign in</strong>
+          </a>
+        </div>
+        <p>On another device? Explore sample alerts without an account.</p>
+      </> : <>
       <p>Use your workspace username and password to review stored alerts. Choose the demo below to try sample data without an account.</p>
       <label htmlFor="username">Username</label>
       <input id="username" value={username} onChange={event => setUsername(event.target.value)}
